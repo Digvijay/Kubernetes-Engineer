@@ -78,12 +78,13 @@ kubectl config set-context --current --namespace lesson-08
 kubectl get nodes -o custom-columns='NODE:.metadata.name,CPU:.status.allocatable.cpu'
 ```
 
-On our machine, each of the two workers offers 12 CPUs. [manifests/greedy.yaml](manifests/greedy.yaml) asks for 7
-per copy, which is more than half, and then does nothing but sleep. If your nodes are smaller, change 7 to a
-little more than half of your number.
+On our machine, each of the two workers offers 12 CPUs. In a four-core codespace you will see 4.
+[manifests/greedy.yaml](manifests/greedy.yaml) reserves CPU and then does nothing but sleep. The first two lines
+below make each copy ask for 60% of a node, whatever its size:
 
 ```bash
-kubectl apply -f lessons/08-resources/manifests/greedy.yaml
+cpus=$(kubectl get node ferry-worker -o jsonpath='{.status.allocatable.cpu}')
+sed "s/cpu: \"7\"/cpu: $((cpus * 600))m/" lessons/08-resources/manifests/greedy.yaml | kubectl apply -f -
 kubectl rollout status deployment/greedy
 kubectl scale deployment greedy --replicas=3
 sleep 10; kubectl get pods -o wide
@@ -92,9 +93,9 @@ kubectl get events --field-selector reason=FailedScheduling
 
 ```text
 NAME                      READY   STATUS    AGE   NODE
-greedy-5d5d658d77-25wbj   1/1     Running   10s   ferry-worker2
-greedy-5d5d658d77-ghzq2   0/1     Pending   10s   <none>
-greedy-5d5d658d77-l9dq7   1/1     Running   11s   ferry-worker
+greedy-5778d44dbb-gj47x   0/1     Pending   10s   <none>
+greedy-5778d44dbb-gqtpj   1/1     Running   10s   ferry-worker2
+greedy-5778d44dbb-mtxqz   1/1     Running   11s   ferry-worker
 ```
 
 The event of the waiting Pod, shortened:
@@ -113,7 +114,7 @@ kubectl describe node ferry-worker | grep -A6 '^Allocated resources'
 ```text
 Allocated resources:
   Resource           Requests     Limits
-  cpu                7100m (59%)  0 (0%)
+  cpu                7300m (60%)  0 (0%)
   memory             66Mi (0%)    0 (0%)
 ```
 
@@ -318,22 +319,22 @@ The processes never noticed, apart from being faster. The kubelet confirmed it w
 completed`, and `status.resources` shows the numbers in force. That field followed a few seconds after the kernel, so
 check it, not the command's `patched`.
 
-Not every wish is granted. Ask for 50 CPUs, and then for nearly all of the machine. (Ours has 12 CPUs. On another one,
-replace `11950m` with a number just below yours.)
+Not every wish is granted. Ask for 500 CPUs, and then for nearly all of the machine:
 
 ```bash
 resize() {
   kubectl patch pod capped --subresource resize --patch "{\"spec\":{\"containers\":[{\"name\":\"booking\",
     \"resources\":{\"requests\":{\"cpu\":\"$1\"},\"limits\":{\"cpu\":\"$1\"}}}]}}"
 }
-resize 50
-resize 11950m
+cpus=$(kubectl get node ferry-worker -o jsonpath='{.status.allocatable.cpu}')
+resize 500
+resize "$((cpus * 1000 - 50))m"
 sleep 5; kubectl get pod capped -o jsonpath='{.status.conditions[?(@.type=="PodResizePending")]}'; echo
 ```
 
 ```text
 Error from server (Forbidden): pods "capped" is forbidden: node didn't have enough allocatable
-resources: cpu, requested: 50000, allocatable: 12000
+resources: cpu, requested: 500000, allocatable: 12000
 ```
 
 ```text

@@ -27,7 +27,7 @@ fewer_answers() {
 refused() { ! "$@" 2>&1; }
 
 largest=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath='{.items[0].status.allocatable.cpu}')
-k create -f manifests/greedy.yaml --dry-run=client -o yaml | sed "s/cpu: \"7\"/cpu: \"$((largest / 2 + 1))\"/" | k apply -f - >/dev/null
+k create -f manifests/greedy.yaml --dry-run=client -o yaml | sed "s/cpu: \"7\"/cpu: \"$((largest * 600))m\"/" | k apply -f - >/dev/null
 k scale deployment greedy --replicas=3 >/dev/null
 check "requests decide what fits: two idle Pods fill two nodes" until_equals 90 2 running
 check "the third waits for CPU that nobody is using" says "Insufficient cpu" \

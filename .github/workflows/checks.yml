@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "0 5 * * 1"
   workflow_dispatch:
+    inputs:
+      lessons:
+        description: Lessons to run, for example 04-deployments 05-services-dns. Empty runs them all.
+        default: ""
 
 permissions:
   contents: read
@@ -25,6 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: devcontainers/ci@v0.3
+        env:
+          LESSONS: ${{ inputs.lessons }}
         with:
           push: never
-          runCmd: bash scripts/verify_all.sh && bash capstone/check.sh solution
+          env: LESSONS
+          runCmd: bash scripts/verify_all.sh $LESSONS && bash capstone/check.sh solution

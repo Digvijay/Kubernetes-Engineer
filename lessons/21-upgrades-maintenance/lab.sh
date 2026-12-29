@@ -73,10 +73,13 @@ up() {
   echo "Use it with: export KUBECONFIG=$KUBECONFIG"
 }
 
+# kind's nodes share the kernel of your machine, which may not offer its configuration for kubeadm to check.
+kernel_check=--ignore-preflight-errors=SystemVerification
+
 control_plane() {
   install_tools "$control" kubeadm
   docker exec "$control" kubeadm config images pull --kubernetes-version "$new"
-  docker exec "$control" kubeadm upgrade apply "$new" --yes
+  docker exec "$control" kubeadm upgrade apply "$new" --yes "$kernel_check"
   kubectl drain "$control" --ignore-daemonsets --pod-selector='app!=client' --timeout=180s
   install_tools "$control" kubelet kubectl
   restart_kubelet "$control"
@@ -85,7 +88,7 @@ control_plane() {
 worker() {
   local node=$1
   install_tools "$node" kubeadm
-  docker exec "$node" kubeadm upgrade node
+  docker exec "$node" kubeadm upgrade node "$kernel_check"
   kubectl drain "$node" --ignore-daemonsets --timeout=300s
   install_tools "$node" kubelet kubectl
   restart_kubelet "$node"

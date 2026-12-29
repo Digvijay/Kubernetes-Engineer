@@ -173,8 +173,13 @@ real machine you would use the package `kubeadm` from `pkgs.k8s.io`.
 
 ```bash
 bash lessons/21-upgrades-maintenance/lab.sh install ferry-upgrade-control-plane kubeadm
-docker exec ferry-upgrade-control-plane kubeadm upgrade plan v1.38.0
+docker exec ferry-upgrade-control-plane kubeadm upgrade plan v1.38.0 \
+  --ignore-preflight-errors=SystemVerification
 ```
+
+The last option belongs to this practice cluster only. kubeadm wants to check the settings of the Linux kernel.
+Our nodes are containers that borrow the kernel of your machine, and some machines do not show those settings.
+On a real node, leave the option out and take a failed check seriously.
 
 ```text
 Components that must be upgraded manually after you have upgraded the control plane with 'kubeadm upgrade apply':
@@ -198,7 +203,7 @@ The plan changes nothing. It shows two groups: what kubeadm will do, and what is
 bash lessons/21-upgrades-maintenance/lab.sh control-plane
 ```
 
-The script runs these commands, which are the same as on a real machine:
+Apart from that option, the script runs these commands, which are the same as on a real machine:
 
 ```text
 kubeadm config images pull --kubernetes-version v1.38.0    # download first, so the gap is shorter

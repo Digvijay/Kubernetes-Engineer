@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source versions.env
 
-for _ in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 1; done
+for _ in $(seq 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
+docker info >/dev/null || { echo "Docker is not running. Its log is in /tmp/dockerd.log"; exit 1; }
 
 published="kindest/node:$KUBERNETES_VERSION"
 node_image="$published"
@@ -27,6 +28,12 @@ else
 fi
 for _ in $(seq 60); do kubectl get --raw /readyz >/dev/null 2>&1 && break; sleep 2; done
 kubectl wait --for=condition=Ready nodes --all --timeout=180s
+
+# On x64, kind covers two files in each node's /sys. Linux then refuses to mount /sys for Pods that have their
+# own user namespace (lesson 15). One untouched copy anywhere in the node is enough to allow it again.
+for node in $(kind get nodes --name "$CLUSTER_NAME"); do
+  docker exec "$node" sh -c 'mkdir -p /run/plain-sysfs && { mountpoint -q /run/plain-sysfs || mount -t sysfs -o ro,nosuid,nodev,noexec sysfs /run/plain-sysfs; }'
+done
 
 for version in v1 v2; do
   docker build --quiet --build-arg "VERSION=$version" --tag "ferry/booking:$version" ../app >/dev/null

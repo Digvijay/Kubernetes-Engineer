@@ -37,7 +37,7 @@ machine with at least 4 cores and 16 GB of memory.
 
 The first start creates the cluster. Kubernetes 1.38 is newer than the ready-made images of
 [kind](https://kind.sigs.k8s.io/), the tool that runs the cluster, so the script builds one from the
-official release. The first start took three and a half minutes in our test with 4 cores and 16 GB. Later
+official release. The first start took about five minutes in our test with 4 cores and 16 GB. Later
 starts bring the same cluster back in well under a minute. Check that three nodes are ready:
 
 ```bash

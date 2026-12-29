@@ -1,4 +1,4 @@
-# Reserves a lot and uses nothing. Each copy asks for 7 CPUs.
+# Reserves a lot and uses nothing. The chapter replaces the 7 with 60% of your node.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
