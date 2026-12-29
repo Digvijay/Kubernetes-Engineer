@@ -1,0 +1,19 @@
+# Send plain HTTP visitors to HTTPS. The booking route then belongs on the https listener only.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: to-https
+  namespace: lesson-11
+spec:
+  parentRefs:
+    - name: front-door
+      namespace: lesson-11-edge
+      sectionName: http            # only this door of the Gateway
+  hostnames:
+    - booking.ferry.example
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

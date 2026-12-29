@@ -1,0 +1,11 @@
+# A container with every default: look around inside it, then compare with locked.yaml.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: root
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: shell
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "3600"]

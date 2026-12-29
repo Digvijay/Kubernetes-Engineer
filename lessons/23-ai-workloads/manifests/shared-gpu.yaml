@@ -1,0 +1,43 @@
+# Independent claims that each take part of a shared device (consumable capacity).
+# Needs the example driver installed with gpuAllowMultipleAllocations=true.
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: some-gpu-memory
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.example.com
+            capacity:
+              requests:
+                memory: 30Gi
+                compute: "30"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shared
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: shared
+  template:
+    metadata:
+      labels:
+        app: shared
+    spec:
+      terminationGracePeriodSeconds: 1
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: some-gpu-memory
+      containers:
+        - name: model
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sh, -c, "env | grep ^GPU_DEVICE | sort; sleep 86400"]
+          resources:
+            claims:
+              - name: gpu

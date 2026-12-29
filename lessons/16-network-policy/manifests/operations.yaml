@@ -1,0 +1,35 @@
+# Another team's namespace, with one Pod that should reach booking and one that should not.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lesson-16-operations
+  labels:
+    team: operations
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: monitoring
+  namespace: lesson-16-operations
+  labels:
+    app: monitoring
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: shell
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: intern-laptop
+  namespace: lesson-16-operations
+  labels:
+    app: intern-laptop
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: shell
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]

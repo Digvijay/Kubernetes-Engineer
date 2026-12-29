@@ -1,0 +1,12 @@
+# Needs the VerticalPodAutoscaler add-on. "Off" only recommends; it changes nothing.
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: booking
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: booking
+  updatePolicy:
+    updateMode: "Off"

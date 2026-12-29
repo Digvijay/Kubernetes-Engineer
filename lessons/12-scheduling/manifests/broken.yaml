@@ -1,0 +1,16 @@
+# Exercise: this Pod belongs on the node with the fast disk, but stays Pending. Find out why.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: night-report
+spec:
+  nodeSelector:
+    disk: ssd
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: report
+      effect: NoSchedule
+  containers:
+    - name: report
+      image: ferry/booking:v1

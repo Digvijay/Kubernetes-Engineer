@@ -1,0 +1,27 @@
+# Nobody may connect to a Pod in this namespace, unless a rule below allows it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: clients-may-book
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["booking", "ledger"]
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              access: booking
+      ports:
+        - port: 8080

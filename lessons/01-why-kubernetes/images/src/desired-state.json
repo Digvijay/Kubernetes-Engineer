@@ -1,0 +1,22 @@
+{
+  "id": "desired-state",
+  "theme": "nocturne",
+  "width": 1320,
+  "kicker": "Desired state",
+  "title": "You describe the result once, Kubernetes keeps checking it",
+  "subtitle": "An instruction is over when it has run. A desired state is compared with reality again and again.",
+  "alt": "A loop in numbered steps. 1: you write down the result, two copies of booking. 2: Kubernetes stores it as the desired state. 3: it compares the desired state with what is running. If they match, step 4 is: nothing to do, keep watching. If they differ, step 4 is: correct the difference, for example by starting a missing copy. Both endings return to step 3.",
+  "nodes": [
+    { "id": "you", "layout": "stack", "icon": "document", "label": "You write the result", "sub": "Two copies of booking", "w": 220, "step": 1, "at": [126, 180] },
+    { "id": "store", "layout": "stack", "icon": "database", "label": "Kubernetes stores it", "sub": "The desired state", "w": 220, "step": 2, "tone": "violet", "at": [440, 180] },
+    { "id": "compare", "layout": "stack", "icon": "search", "label": "Compare with reality", "sub": "What is running now?", "w": 230, "step": 3, "tone": "amber", "at": [770, 180] },
+    { "id": "same", "layout": "stack", "icon": "check", "label": "Nothing to do", "sub": "Keep watching", "pill": "They match", "w": 210, "step": 4, "tone": "green", "at": [1130, 77] },
+    { "id": "fix", "layout": "stack", "icon": "tool", "label": "Correct it", "sub": "Start a copy, or stop one", "pill": "They differ", "w": 210, "step": 4, "tone": "blue", "at": [1130, 300] }
+  ],
+  "edges": [
+    { "from": "you", "to": "store" },
+    { "from": "store", "to": "compare" },
+    { "from": "compare", "to": "same", "fromSide": "right", "toSide": "left", "arrow": "both", "tone": "green" },
+    { "from": "compare", "to": "fix", "fromSide": "bottom", "toSide": "left", "arrow": "both", "tone": "blue", "label": "then compare again" }
+  ]
+}

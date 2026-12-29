@@ -1,0 +1,17 @@
+# Three teams, three namespaces. The label is the ticket that lets a namespace attach routes.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lesson-11-edge
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lesson-11
+  labels:
+    front-door: "allowed"
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lesson-11-fares

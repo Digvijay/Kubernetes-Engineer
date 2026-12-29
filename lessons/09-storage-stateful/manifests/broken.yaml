@@ -1,0 +1,46 @@
+# Exercise: this StatefulSet never starts. Find out why, then fix it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: lockers
+spec:
+  clusterIP: None
+  selector:
+    app: lockers
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: lockers
+spec:
+  serviceName: lockers
+  replicas: 2
+  selector:
+    matchLabels:
+      app: lockers
+  template:
+    metadata:
+      labels:
+        app: lockers
+    spec:
+      containers:
+        - name: booking
+          image: ferry/booking:v1
+          env:
+            - name: DATA_DIR
+              value: /data
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: fast
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

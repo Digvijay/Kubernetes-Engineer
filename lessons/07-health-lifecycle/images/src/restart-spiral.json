@@ -1,0 +1,23 @@
+{
+  "id": "restart-spiral",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "A liveness probe under load",
+  "title": "A strict liveness probe turns slow into down",
+  "subtitle": "The containers were healthy all the time. Without the probe, the same load caused far fewer failed requests and no restarts.",
+  "alt": "A spiral in five steps. 1: heavy load arrives. 2: answers become slow. 3: the liveness check times out after one second. 4: the kubelet restarts a healthy container. 5: the remaining Pods get its share of the load. Then answers become slower still and the cycle repeats from step 2.",
+  "nodes": [
+    { "id": "load", "layout": "stack", "icon": "team", "label": "Heavy load", "sub": "200 clients, little CPU", "w": 220, "step": 1, "at": [125, 80] },
+    { "id": "slow", "layout": "stack", "icon": "gauge", "label": "Answers become slow", "sub": "Healthy, but busy", "w": 230, "step": 2, "tone": "amber", "at": [630, 80] },
+    { "id": "timeout", "layout": "stack", "icon": "clock", "label": "The check times out", "sub": "After one second, twice", "w": 230, "step": 3, "tone": "amber", "at": [1160, 80] },
+    { "id": "restart", "layout": "stack", "icon": "retry", "label": "Container restarted", "sub": "Away for ten seconds or more", "w": 240, "step": 4, "tone": "rose", "at": [1160, 310] },
+    { "id": "shift", "layout": "stack", "icon": "layers", "label": "Others take its share", "sub": "Two Pods do the work of three", "w": 240, "step": 5, "tone": "rose", "at": [630, 310] }
+  ],
+  "edges": [
+    { "from": "load", "to": "slow" },
+    { "from": "slow", "to": "timeout" },
+    { "from": "timeout", "to": "restart", "tone": "rose" },
+    { "from": "restart", "to": "shift", "tone": "rose" },
+    { "from": "shift", "to": "slow", "label": "slower still", "tone": "rose" }
+  ]
+}

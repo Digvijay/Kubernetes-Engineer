@@ -1,0 +1,38 @@
+# Only images from the listed places may run in namespaces that carry the label.
+# 'ferry/' is here for the course images, which have no registry. It also matches docker.io/ferry on
+# Docker Hub. In a real policy, list full hosts with a trailing slash: 'registry.example.com/ferry/'.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: lesson-15-registries
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods", "pods/ephemeralcontainers"]
+  variables:
+    - name: images
+      expression: >-
+        object.spec.containers.map(c, c.image)
+        + object.spec.?initContainers.orValue([]).map(c, c.image)
+        + object.spec.?ephemeralContainers.orValue([]).map(c, c.image)
+  validations:
+    - expression: >-
+        variables.images.all(i, i.startsWith('ferry/') || i.startsWith('registry.k8s.io/'))
+      messageExpression: >-
+        'images must come from ferry/ or registry.k8s.io/, got: ' + variables.images.join(', ')
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: lesson-15-registries
+spec:
+  policyName: lesson-15-registries
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        ferry.example/trusted-images: "true"

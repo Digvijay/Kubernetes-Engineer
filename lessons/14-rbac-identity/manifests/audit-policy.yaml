@@ -1,0 +1,22 @@
+# An audit policy is a file for the API server, not something you apply with kubectl.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+  # Never write the contents of Secrets or tokens to the log: who and when is enough.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps", "serviceaccounts/token"]
+  # Keep the full request when somebody changes permissions.
+  - level: Request
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: rbac.authorization.k8s.io
+  # Record who created or entered a Pod.
+  - level: Metadata
+    verbs: ["create", "delete"]
+    resources:
+      - group: ""
+        resources: ["pods", "pods/exec", "pods/ephemeralcontainers"]
+  - level: None

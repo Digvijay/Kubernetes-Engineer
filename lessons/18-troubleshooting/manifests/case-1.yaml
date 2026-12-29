@@ -1,0 +1,22 @@
+# "I deployed the timetable. The command said created. There is nothing there."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timetable
+spec:
+  selector:
+    matchLabels:
+      app: timetable
+  template:
+    metadata:
+      labels:
+        app: timetable
+    spec:
+      serviceAccountName: timetable
+      containers:
+        - name: timetable
+          image: ferry/booking:v1
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi

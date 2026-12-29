@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: reports
+  template:
+    metadata:
+      labels:
+        app: reports
+    spec:
+      priorityClassName: ferry-background
+      containers:
+        - name: reports
+          image: ferry/booking:v1
+          resources:
+            requests:
+              ferry.example/berth: "1"
+            limits:
+              ferry.example/berth: "1"

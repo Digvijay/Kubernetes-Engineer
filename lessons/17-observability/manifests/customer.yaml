@@ -1,0 +1,33 @@
+# One customer who asks for the timetable about five times a second, and logs every failure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: customer
+  template:
+    metadata:
+      labels:
+        app: customer
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: customer
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command:
+            - sh
+            - -c
+            - |
+              while true; do
+                wget -qO /dev/null -T 2 http://booking/ || echo "request failed"
+                sleep 0.2
+              done
+          resources:
+            requests:
+              cpu: 20m
+              memory: 8Mi
+            limits:
+              memory: 32Mi

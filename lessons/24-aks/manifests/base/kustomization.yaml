@@ -1,0 +1,6 @@
+# Everything that is the same on every cluster.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - booking.yaml
+  - archive.yaml

@@ -1,0 +1,47 @@
+# A training run whose four workers can only make progress together.
+apiVersion: v1
+kind: Service
+metadata:
+  name: forecast                      # lets the workers find each other by name
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app: forecast
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: forecast
+spec:
+  parallelism: 4
+  completions: 4
+  completionMode: Indexed             # gives each worker a number and a stable host name
+  template:
+    metadata:
+      labels:
+        app: forecast
+    spec:
+      subdomain: forecast
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: worker
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sh, -c]
+          args:
+            - |
+              for peer in 0 1 2 3; do
+                until nslookup "forecast-$peer.forecast.$NAMESPACE.svc.cluster.local" >/dev/null 2>&1; do
+                  echo "waiting for worker $peer"; sleep 2
+                done
+              done
+              echo "all 4 workers are here, training"; sleep 5; echo "done"
+          env:
+            - name: NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          resources:
+            limits:
+              example.com/gpu: 1

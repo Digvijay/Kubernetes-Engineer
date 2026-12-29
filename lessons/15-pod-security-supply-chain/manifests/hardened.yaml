@@ -1,0 +1,65 @@
+# The same service, ready for a namespace that enforces the "restricted" level.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: booking
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      automountServiceAccountToken: false  # it never calls the Kubernetes API (lesson 14)
+      hostUsers: false                     # root inside the Pod is nobody on the node
+      securityContext:                     # applies to every container in the Pod
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001                     # makes mounted volumes writable for the app
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: booking
+          image: ferry/booking:v1
+          env:
+            - name: DATA_DIR
+              value: /data
+          ports:
+            - containerPort: 8080
+          securityContext:                 # these exist per container only
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 64Mi}
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5             # let traffic stop first (lesson 04)
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data                       # the only place the app can write
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking
+spec:
+  selector:
+    app: booking
+  ports:
+    - port: 80
+      targetPort: 8080

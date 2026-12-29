@@ -1,0 +1,33 @@
+# Exercise: after applying this, the node that runs "lighthouse" can never be drained. Find out why.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lighthouse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: lighthouse
+  template:
+    metadata:
+      labels:
+        app: lighthouse
+    spec:
+      containers:
+        - name: lighthouse
+          image: ferry/booking:v1
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: lighthouse
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: lighthouse

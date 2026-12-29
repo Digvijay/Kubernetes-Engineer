@@ -1,0 +1,27 @@
+{
+  "id": "from-build-to-pod",
+  "theme": "nocturne",
+  "width": 1400,
+  "kicker": "Defence in layers",
+  "title": "Check what goes in, then limit what it can do",
+  "subtitle": "Three steps before the cluster, one at its door, one while it runs. Each catches what the others miss.",
+  "alt": "The way of an image into a locked Pod. 1: build a small image that holds only the app. 2: scan it for known vulnerabilities. 3: sign it and refer to it by digest. 4: at the cluster, admission compares the Pod with the Pod Security level and with the list of trusted registries. Then one of two endings, both step 5: the Pod is refused, or it runs with no root user, no capabilities, a read-only filesystem and a system call filter.",
+  "nodes": [
+    { "id": "build", "layout": "stack", "icon": "package", "label": "Build small", "sub": "Only the app, no shell", "w": 210, "step": 1, "at": [130, 110] },
+    { "id": "scan", "layout": "stack", "icon": "search", "label": "Scan", "sub": "Known vulnerabilities", "w": 210, "step": 2, "at": [410, 110] },
+    { "id": "sign", "layout": "stack", "icon": "document", "label": "Sign and pin", "sub": "Signature and digest", "w": 210, "step": 3, "at": [690, 110] },
+    { "id": "door", "layout": "stack", "icon": "shield", "label": "Admission", "sub": "Security level, trusted registry", "w": 240, "step": 4, "tone": "amber", "at": [1130, 110] },
+    { "id": "run", "layout": "stack", "icon": "lock", "label": "Runs, locked down", "sub": "No root, no capabilities, read-only files, filtered system calls", "w": 290, "step": 5, "tone": "green", "at": [1130, 350] },
+    { "id": "no", "layout": "stack", "icon": "block", "label": "Refused", "sub": "With a list of reasons", "w": 250, "step": 5, "tone": "rose", "at": [690, 350] }
+  ],
+  "groups": [
+    { "id": "before", "label": "Before the cluster", "contains": ["build", "scan", "sign"], "style": "dashed" }
+  ],
+  "edges": [
+    { "from": "build", "to": "scan" },
+    { "from": "scan", "to": "sign" },
+    { "from": "sign", "to": "door" },
+    { "from": "door", "to": "run", "label": "passes", "tone": "green" },
+    { "from": "door", "to": "no", "label": "violates", "style": "dashed", "tone": "rose", "fromSide": "left", "toSide": "right", "fromPort": 0.85 }
+  ]
+}

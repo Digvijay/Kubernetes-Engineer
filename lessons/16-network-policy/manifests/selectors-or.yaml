@@ -1,0 +1,18 @@
+# Meant: "monitoring Pods in the operations namespace". Says something much wider.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: booking-from-monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app: booking
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:            # first entry: every Pod in that namespace
+            matchLabels:
+              team: operations
+        - podSelector:                  # second entry: monitoring Pods in this namespace
+            matchLabels:
+              app: monitoring

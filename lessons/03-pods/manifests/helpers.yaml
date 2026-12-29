@@ -1,0 +1,36 @@
+# The same batch with the same helper, declared in two ways.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: helper-as-container
+spec:
+  restartPolicy: Never
+  containers:
+    - name: worker
+      image: ferry/booking:v1
+      args: ["worker"]
+      env:
+        - name: WORK_SECONDS
+          value: "3"
+    - name: helper
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "100000"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: helper-as-sidecar
+spec:
+  restartPolicy: Never
+  initContainers:
+    - name: helper
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      restartPolicy: Always
+      command: ["sleep", "100000"]
+  containers:
+    - name: worker
+      image: ferry/booking:v1
+      args: ["worker"]
+      env:
+        - name: WORK_SECONDS
+          value: "3"

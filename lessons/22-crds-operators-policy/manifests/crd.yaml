@@ -1,0 +1,83 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: ferryroutes.ferry.example        # always PLURAL.GROUP
+spec:
+  group: ferry.example
+  scope: Namespaced
+  names:
+    kind: FerryRoute
+    plural: ferryroutes
+    singular: ferryroute
+    shortNames: [fr]
+  versions:
+    - name: v1
+      served: true                       # clients may use this version
+      storage: true                      # exactly one version is written to etcd
+      subresources:
+        status: {}                       # status has its own endpoint and permission
+        scale:                           # makes "kubectl scale" and autoscalers work
+          specReplicasPath: .spec.boats
+          statusReplicasPath: .status.readyBoats
+      additionalPrinterColumns:
+        - {name: From, type: string, jsonPath: .spec.from}
+        - {name: To, type: string, jsonPath: .spec.to}
+        - {name: Boats, type: integer, jsonPath: .spec.boats}
+        - {name: Ready, type: string, jsonPath: '.status.conditions[?(@.type=="Ready")].status'}
+        - {name: Age, type: date, jsonPath: .metadata.creationTimestamp}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [from, to]
+              x-kubernetes-validations:
+                - rule: self.from != self.to
+                  message: a route needs two different ports
+                - rule: self.sailingsPerDay <= self.boats * 12
+                  message: one boat can make at most 12 sailings a day
+              properties:
+                from:
+                  type: string
+                  minLength: 2
+                  maxLength: 40
+                  x-kubernetes-validations:
+                    - rule: self == oldSelf
+                      message: the ports of a route cannot change, create a new route
+                to:
+                  type: string
+                  minLength: 2
+                  maxLength: 40
+                  x-kubernetes-validations:
+                    - rule: self == oldSelf
+                      message: the ports of a route cannot change, create a new route
+                boats:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 1
+                sailingsPerDay:
+                  type: integer
+                  minimum: 1
+                  default: 6
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer}
+                readyBoats: {type: integer}
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status, reason, message, lastTransitionTime]
+                    properties:
+                      type: {type: string}
+                      status: {type: string, enum: ["True", "False", "Unknown"]}
+                      reason: {type: string}
+                      message: {type: string}
+                      observedGeneration: {type: integer}
+                      lastTransitionTime: {type: string, format: date-time}

@@ -1,0 +1,23 @@
+# Exercise: this app never becomes ready, and keeps restarting. Nothing in its log looks wrong. Find out why.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: never-ready
+spec:
+  containers:
+    - name: booking
+      image: ferry/booking:v1
+      env:
+        - name: STARTUP_SECONDS
+          value: "25"
+      startupProbe:
+        httpGet:
+          path: /readyz
+          port: 8080
+        periodSeconds: 2
+        failureThreshold: 5
+      livenessProbe:
+        httpGet:
+          path: /healthz
+          port: 8080
+        periodSeconds: 10

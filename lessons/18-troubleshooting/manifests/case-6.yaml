@@ -1,0 +1,39 @@
+# "The price service is running, I can see it. Nobody gets an answer."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prices
+spec:
+  selector:
+    matchLabels:
+      app: prices
+  template:
+    metadata:
+      labels:
+        app: prices
+    spec:
+      containers:
+        - name: prices
+          image: ferry/booking:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 80
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prices
+spec:
+  selector:
+    app: prices
+  ports:
+    - port: 80
+      targetPort: 8080

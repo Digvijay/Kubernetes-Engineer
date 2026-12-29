@@ -1,0 +1,39 @@
+# Three Pods, three quality of service classes. Only the resources differ.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: guaranteed
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: app
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {cpu: 50m, memory: 32Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: burstable
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: app
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]
+      resources:
+        requests: {cpu: 50m, memory: 32Mi}
+        limits: {memory: 64Mi}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: besteffort
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: app
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]

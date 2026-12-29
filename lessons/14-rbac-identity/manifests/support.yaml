@@ -1,0 +1,32 @@
+# An aggregated role: its rules are filled in from every ClusterRole that carries the label.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lesson-14-support
+aggregationRule:
+  clusterRoleSelectors:
+    - matchLabels:
+        ferry.example/support: "true"
+rules: []                        # the control plane writes this
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lesson-14-support-logs
+  labels:
+    ferry.example/support: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: lesson-14-support-rollouts
+  labels:
+    ferry.example/support: "true"
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list"]

@@ -1,0 +1,26 @@
+{
+  "id": "evidence",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Observability",
+  "title": "Each kind of evidence lives somewhere else, and for a different time",
+  "subtitle": "Logs go with the Pod and events expire. Only what Prometheus has collected is still there when you look back.",
+  "alt": "Where evidence lives. The booking Pod writes its logs to a file on the node, which is removed with the Pod. The API server records events, which expire after about one hour. kube-state-metrics watches the API server and offers the state of objects as numbers. Prometheus scrapes the booking Pod and kube-state-metrics every five seconds, keeps the numbers for six hours and evaluates the alert rules.",
+  "nodes": [
+    { "id": "log", "layout": "stack", "icon": "document", "label": "Log file on the node", "sub": "Goes when the Pod goes", "w": 230, "tone": "rose", "at": [130, 90] },
+    { "id": "pod", "layout": "stack", "icon": "server", "label": "Booking Pod", "sub": "Offers /metrics", "w": 210, "tone": "teal", "at": [470, 90] },
+    { "id": "events", "layout": "stack", "icon": "list", "label": "Events", "sub": "Expire after about one hour", "w": 230, "tone": "rose", "at": [130, 300] },
+    { "id": "api", "layout": "stack", "icon": "gateway", "label": "API server", "sub": "Knows every object", "w": 210, "at": [470, 300] },
+    { "id": "ksm", "layout": "stack", "icon": "swap", "label": "kube-state-metrics", "sub": "Object state as numbers", "w": 220, "at": [810, 300] },
+    { "id": "prom", "layout": "stack", "icon": "chart", "label": "Prometheus", "sub": "Keeps numbers for six hours", "w": 240, "tone": "violet", "at": [1140, 90] },
+    { "id": "alert", "layout": "stack", "icon": "alert", "label": "Alert rules", "sub": "Fire when a query finds something", "w": 240, "tone": "violet", "at": [1140, 300] }
+  ],
+  "edges": [
+    { "from": "pod", "to": "log", "label": "writes" },
+    { "from": "api", "to": "events", "label": "records" },
+    { "from": "ksm", "to": "api", "label": "watches" },
+    { "from": "prom", "to": "pod", "label": "scrapes every 5 seconds", "tone": "violet", "fromSide": "left", "toSide": "right", "fromPort": 0.35, "toPort": 0.35 },
+    { "from": "prom", "to": "ksm", "label": "scrapes", "tone": "violet", "fromSide": "left", "toSide": "top", "fromPort": 0.75 },
+    { "from": "prom", "to": "alert", "label": "evaluates", "tone": "violet" }
+  ]
+}

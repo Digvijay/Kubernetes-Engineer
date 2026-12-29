@@ -1,0 +1,41 @@
+# Exercise: the Pod is Running and Ready, yet nobody can save a booking. Find out why.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: booking
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: booking
+          image: ferry/booking:v1
+          env:
+            - name: DATA_DIR
+              value: /
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8080}
+            periodSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5             # let traffic stop first (lesson 04)

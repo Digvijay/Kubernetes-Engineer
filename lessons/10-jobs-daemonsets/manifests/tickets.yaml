@@ -1,0 +1,30 @@
+# Six batches of tickets, two at a time. Each Pod learns its batch number from its index.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: tickets
+spec:
+  completions: 6
+  parallelism: 2
+  completionMode: Indexed
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: ferry/booking:v1
+          args: ["worker"]
+          env:
+            - name: BATCH
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.labels['batch.kubernetes.io/job-completion-index']
+            - name: WORK_SECONDS
+              value: "5"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

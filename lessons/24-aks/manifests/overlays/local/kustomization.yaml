@@ -1,0 +1,5 @@
+# The course cluster needs nothing extra. The images are loaded onto the nodes by cluster/up.sh.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base

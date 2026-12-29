@@ -1,0 +1,24 @@
+# "It starts, it stops, it starts, it stops. We only made the start-up delay configurable."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkin
+spec:
+  selector:
+    matchLabels:
+      app: checkin
+  template:
+    metadata:
+      labels:
+        app: checkin
+    spec:
+      containers:
+        - name: checkin
+          image: ferry/booking:v1
+          env:
+            - name: STARTUP_SECONDS
+              value: "2s"
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi

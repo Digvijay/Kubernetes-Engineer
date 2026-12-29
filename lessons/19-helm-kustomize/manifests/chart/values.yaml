@@ -1,0 +1,19 @@
+# The settings of this chart and their defaults.
+
+# Number of copies.
+replicas: 2
+
+image:
+  repository: ferry/booking
+  # Empty means: the appVersion from Chart.yaml. Always write a tag in quotes.
+  tag: ""
+
+# Shown to every visitor.
+greeting: Welcome aboard
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 16Mi
+  limits:
+    memory: 64Mi

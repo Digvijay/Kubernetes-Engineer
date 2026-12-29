@@ -1,0 +1,35 @@
+# The same tool in a namespace of its own, allowed to do its one job: delete finished Jobs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: lesson-14-tools
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cleaner
+  namespace: lesson-14-tools
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: clean-jobs
+  namespace: lesson-14
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "list", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cleaner-cleans-jobs
+  namespace: lesson-14
+subjects:
+  - kind: ServiceAccount
+    name: cleaner
+    namespace: lesson-14-tools
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: clean-jobs

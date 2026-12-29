@@ -1,0 +1,13 @@
+# The test environment: the newest version, one copy, a greeting nobody can mistake for the real site.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: ferry/booking
+    newTag: v2
+configMapGenerator:
+  - name: booking-settings
+    behavior: merge
+    literals:
+      - GREETING=TEST SYSTEM, do not book here

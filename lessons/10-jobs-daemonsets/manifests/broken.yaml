@@ -1,0 +1,22 @@
+# Exercise: the work finishes after five seconds, but the Job never does. Find out why.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: never-done
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: worker
+          image: ferry/booking:v1
+          args: ["worker"]
+          env:
+            - name: BATCH
+              value: "7"
+            - name: WORK_SECONDS
+              value: "5"
+        - name: log-helper
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: ["sh", "-c", "while true; do sleep 5; done"]

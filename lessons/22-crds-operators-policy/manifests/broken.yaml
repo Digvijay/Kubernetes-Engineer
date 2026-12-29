@@ -1,0 +1,28 @@
+# Exercise: no init container may run as root. Yet it blocks Pods that have no init containers at all.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: init-not-root.ferry.example
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  validations:
+    - expression: object.spec.initContainers.all(c, c.?securityContext.?runAsNonRoot.orValue(false))
+      message: every init container must set runAsNonRoot
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: init-not-root.ferry.example
+spec:
+  policyName: init-not-root.ferry.example
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        ferry.example/images: pinned

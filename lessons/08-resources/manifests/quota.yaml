@@ -1,0 +1,11 @@
+# A budget for the namespace, and no default for Pods that do not say what they need.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-budget
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: 2Gi
+    limits.memory: 4Gi
+    pods: "20"

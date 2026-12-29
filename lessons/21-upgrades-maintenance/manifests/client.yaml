@@ -1,0 +1,28 @@
+# Asks the booking service for an answer about ten times a second until it is stopped.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  labels:
+    app: client
+spec:
+  restartPolicy: Never
+  nodeSelector:
+    node-role.kubernetes.io/control-plane: ""
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      effect: NoSchedule
+  containers:
+    - name: client
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command:
+        - sh
+        - -c
+        - |
+          ok=0; failed=0
+          trap 'echo "ok=$ok failed=$failed"; exit 0' TERM
+          while true; do
+            if error=$(wget -qO- -T 2 http://booking/ 2>&1 >/dev/null); then ok=$((ok + 1))
+            else failed=$((failed + 1)); echo "$error"; fi
+            sleep 0.1
+          done

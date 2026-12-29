@@ -1,0 +1,26 @@
+# Exercise: the reporter should be able to list Deployments, and it cannot. Find out why.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: reporter
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: read-deployments
+rules:
+  - apiGroups: [""]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: reporter-reads-deployments
+subjects:
+  - kind: ServiceAccount
+    name: reporter
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: read-deployments

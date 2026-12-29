@@ -1,0 +1,28 @@
+# Exercise: this works on the course cluster. On the version AKS offers, one setting quietly disappears.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: harbour-bell
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: harbour-bell
+  template:
+    metadata:
+      labels:
+        app: harbour-bell
+    spec:
+      os:
+        name: linux
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: bell
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sh, -c]
+          args:
+            - |
+              trap 'echo "ringing the bell, then leaving"; sleep 1; exit 0' USR1
+              while true; do sleep 1; done
+          lifecycle:
+            stopSignal: SIGUSR1

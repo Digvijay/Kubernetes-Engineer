@@ -1,0 +1,33 @@
+# Copy the "team" label of a namespace to every new Pod that has none, for example for cost reports.
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicy
+metadata:
+  name: team-label.ferry.example
+spec:
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - {key: team, operator: Exists}
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]
+  matchConditions:
+    - name: has-no-team-yet
+      expression: "!('team' in object.metadata.?labels.orValue({}))"
+  mutations:
+    - patchType: ApplyConfiguration
+      applyConfiguration:
+        expression: >-
+          Object{metadata: Object.metadata{
+            labels: {'team': namespaceObject.metadata.labels['team']}}}
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingAdmissionPolicyBinding
+metadata:
+  name: team-label.ferry.example
+spec:
+  policyName: team-label.ferry.example

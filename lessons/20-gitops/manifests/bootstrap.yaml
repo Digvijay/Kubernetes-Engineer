@@ -1,0 +1,50 @@
+# The only objects that are applied by hand. Everything else comes from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ferry
+  namespace: argocd
+spec:
+  description: What the ferry applications may do
+  sourceRepos:
+    - git://git.ferry-git.svc:9418/ferry.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: lesson-20-test
+    - server: https://kubernetes.default.svc
+      namespace: lesson-20-production
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bootstrap
+  namespace: argocd
+spec:
+  description: May only create Applications
+  sourceRepos:
+    - git://git.ferry-git.svc:9418/ferry.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ferry
+  namespace: argocd
+spec:
+  project: bootstrap
+  source:
+    repoURL: git://git.ferry-git.svc:9418/ferry.git
+    targetRevision: main
+    path: applications
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

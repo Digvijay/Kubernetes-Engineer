@@ -1,0 +1,6 @@
+apiVersion: v2
+name: booking
+description: The ferry booking service
+type: application
+version: 0.1.0      # the version of this chart: raise it with every change to the chart
+appVersion: v1      # the version of the app that it installs by default

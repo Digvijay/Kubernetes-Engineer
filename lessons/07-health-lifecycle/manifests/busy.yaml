@@ -1,0 +1,54 @@
+# The booking app with very little CPU and a strict liveness probe. Used by overload-test.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: busy
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: busy
+  template:
+    metadata:
+      labels:
+        app: busy
+    spec:
+      containers:
+        - name: booking
+          image: ferry/booking:v1
+          ports:
+            - containerPort: 8080
+          env:
+            - name: STARTUP_SECONDS
+              value: "10"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+            timeoutSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: busy
+spec:
+  selector:
+    app: busy
+  ports:
+    - port: 80
+      targetPort: 8080

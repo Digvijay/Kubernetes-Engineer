@@ -1,0 +1,11 @@
+# Exercise: this Pod should run the current booking service next to a preview of the next version.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: preview
+spec:
+  containers:
+    - name: current
+      image: ferry/booking:v1
+    - name: next
+      image: ferry/booking:v2

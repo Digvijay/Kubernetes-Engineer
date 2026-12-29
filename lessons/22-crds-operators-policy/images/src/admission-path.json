@@ -1,0 +1,30 @@
+{
+  "id": "admission-path",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Admission",
+  "title": "Your rules run after permission and before storage",
+  "subtitle": "Policies are evaluated inside the API server. Webhooks are network calls to a server that you have to keep alive.",
+  "alt": "The path of a write request through the API server in five steps. 1: authentication and RBAC decide who may ask. 2: mutating policies and then mutating webhooks may change the object. 3: the schema and the CEL rules of the type are checked. 4: validating policies and then validating webhooks accept or refuse. 5: the object is stored in etcd. A refusal at any step returns an error to the caller and nothing is stored. Two webhook servers sit outside the API server and are called over the network in steps 2 and 4.",
+  "nodes": [
+    { "id": "who", "layout": "stack", "icon": "key", "label": "Who may ask?", "sub": "Authentication, RBAC", "w": 200, "step": 1, "at": [140, 90] },
+    { "id": "mutate", "layout": "stack", "icon": "tool", "label": "Change", "sub": "Mutating policies,\nthen webhooks", "w": 200, "step": 2, "tone": "violet", "at": [400, 90] },
+    { "id": "schema", "layout": "stack", "icon": "document", "label": "Check the shape", "sub": "Schema and rules\nof the type", "w": 200, "step": 3, "tone": "blue", "at": [660, 90] },
+    { "id": "validate", "layout": "stack", "icon": "shield", "label": "Accept or refuse", "sub": "Validating policies,\nthen webhooks", "w": 200, "step": 4, "tone": "amber", "at": [920, 90] },
+    { "id": "store", "layout": "stack", "icon": "database", "label": "Stored", "sub": "In etcd", "w": 160, "step": 5, "tone": "green", "at": [1200, 90] },
+    { "id": "w1", "icon": "server", "label": "Your webhook", "sub": "May be down", "w": 200, "style": "dashed", "tone": "rose", "at": [400, 320] },
+    { "id": "w2", "icon": "server", "label": "Your webhook", "sub": "May be down", "w": 200, "style": "dashed", "tone": "rose", "at": [920, 320] }
+  ],
+  "groups": [
+    { "id": "api", "label": "API server", "contains": ["who", "mutate", "schema", "validate"] }
+  ],
+  "edges": [
+    { "from": "who", "to": "mutate" },
+    { "from": "mutate", "to": "schema" },
+    { "from": "schema", "to": "validate" },
+    { "from": "validate", "to": "store", "tone": "green" },
+    { "from": "mutate", "to": "w1", "label": "network call", "style": "dashed", "tone": "rose", "arrow": "both" },
+    { "from": "validate", "to": "w2", "label": "network call", "style": "dashed", "tone": "rose", "arrow": "both" }
+  ],
+  "footnote": "A refusal at any step goes back to the caller, and nothing is stored."
+}

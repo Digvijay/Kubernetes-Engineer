@@ -1,0 +1,27 @@
+{
+  "id": "upgrade-order",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Upgrading a cluster",
+  "title": "Control plane first, then one node at a time",
+  "subtitle": "One minor version per round. A disruption budget can stop a drain, and then the app needs attention, not the node.",
+  "alt": "The order of an upgrade in numbered steps. 1: check for removed APIs and settings. 2: back up etcd. 3: upgrade the control plane by one minor version. 4: drain one node. 5: upgrade its kubelet. 6: open the node again. Steps 4 to 6 repeat for every node. If a disruption budget blocks the drain, step 5 is instead: fix the app, for example with a second copy, and drain again.",
+  "nodes": [
+    { "id": "check", "layout": "stack", "icon": "document", "label": "Check", "sub": "Removed APIs and settings", "w": 240, "step": 1, "at": [130, 90] },
+    { "id": "backup", "layout": "stack", "icon": "database", "label": "Back up etcd", "sub": "And know how to restore", "w": 230, "step": 2, "at": [480, 90] },
+    { "id": "control", "layout": "stack", "icon": "layers", "label": "Control plane", "sub": "One minor version up", "w": 230, "step": 3, "tone": "violet", "at": [830, 90] },
+    { "id": "drain", "layout": "stack", "icon": "route", "label": "Drain one node", "sub": "Its Pods move away", "w": 230, "step": 4, "tone": "amber", "at": [830, 320] },
+    { "id": "kubelet", "layout": "stack", "icon": "server", "label": "New kubelet", "sub": "On the empty node", "w": 220, "step": 5, "tone": "green", "at": [480, 320] },
+    { "id": "open", "layout": "stack", "icon": "plug", "label": "Open the node", "sub": "Pods may come back", "w": 220, "step": 6, "tone": "green", "at": [480, 545] },
+    { "id": "blocked", "layout": "stack", "icon": "shield", "label": "Fix the app", "sub": "Then drain again", "w": 220, "step": 5, "tone": "rose", "at": [1175, 320] }
+  ],
+  "edges": [
+    { "from": "check", "to": "backup" },
+    { "from": "backup", "to": "control" },
+    { "from": "control", "to": "drain" },
+    { "from": "drain", "to": "kubelet", "label": "empty", "tone": "green" },
+    { "from": "kubelet", "to": "open", "tone": "green" },
+    { "from": "open", "to": "drain", "label": "next node", "tone": "green", "fromSide": "right", "toSide": "bottom" },
+    { "from": "drain", "to": "blocked", "label": "blocked", "tone": "rose", "style": "dashed" }
+  ]
+}

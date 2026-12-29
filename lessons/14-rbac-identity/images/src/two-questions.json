@@ -1,0 +1,24 @@
+{
+  "id": "two-questions",
+  "theme": "nocturne",
+  "width": 1400,
+  "kicker": "Every request",
+  "title": "Who are you, and may you do this?",
+  "subtitle": "The API server asks two separate questions. The status code tells you which one went wrong.",
+  "alt": "The path of a request through the Kubernetes API server. 1: a person or a Pod sends a request with a certificate or a token. 2: authentication asks who is calling. If it cannot tell, step 3 is the ending 401 Unauthorized. If it can, step 3 is authorisation, which asks whether any role allows this verb on this resource. If none does, step 4 is the ending 403 Forbidden. If one does, step 4 is admission and storage: the request is carried out.",
+  "nodes": [
+    { "id": "caller", "layout": "stack", "icon": "terminal", "label": "Request", "sub": "With a certificate or a token", "w": 210, "step": 1, "at": [130, 100] },
+    { "id": "authn", "layout": "stack", "icon": "id-card", "label": "Who are you?", "sub": "Authentication", "w": 220, "step": 2, "tone": "amber", "at": [480, 100] },
+    { "id": "authz", "layout": "stack", "icon": "key", "label": "May you do this?", "sub": "Authorisation", "w": 230, "step": 3, "tone": "amber", "at": [840, 100] },
+    { "id": "done", "layout": "stack", "icon": "check", "label": "Carried out", "sub": "After the admission checks", "w": 220, "step": 4, "tone": "green", "at": [1200, 100] },
+    { "id": "no-id", "layout": "stack", "icon": "block", "label": "401 Unauthorized", "sub": "Bad or expired credentials", "w": 230, "step": 3, "tone": "rose", "at": [480, 330] },
+    { "id": "no-role", "layout": "stack", "icon": "block", "label": "403 Forbidden", "sub": "Known, but no role allows it", "w": 230, "step": 4, "tone": "rose", "at": [840, 330] }
+  ],
+  "edges": [
+    { "from": "caller", "to": "authn" },
+    { "from": "authn", "to": "authz", "label": "known" },
+    { "from": "authz", "to": "done", "label": "allowed", "tone": "green" },
+    { "from": "authn", "to": "no-id", "label": "unknown", "style": "dashed", "tone": "rose" },
+    { "from": "authz", "to": "no-role", "label": "no rule", "style": "dashed", "tone": "rose" }
+  ]
+}

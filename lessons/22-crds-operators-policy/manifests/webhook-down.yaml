@@ -1,0 +1,24 @@
+# A webhook whose server does not exist, limited to namespaces with the label ferry.example/webhook=demo.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: absent.ferry.example
+webhooks:
+  - name: absent.ferry.example
+    admissionReviewVersions: [v1]
+    sideEffects: None
+    failurePolicy: Fail
+    timeoutSeconds: 5
+    clientConfig:
+      service:
+        namespace: ferry-operator
+        name: absent
+        path: /validate
+    namespaceSelector:
+      matchLabels:
+        ferry.example/webhook: demo
+    rules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE]
+        resources: [pods]

@@ -1,0 +1,28 @@
+# Exit code 1 from this app means the data is wrong. Trying again cannot help, so fail at once.
+# A Pod removed by the cluster (a drained node, for example) is not the app's fault, so do not count it.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: give-up-early
+spec:
+  backoffLimit: 3
+  podFailurePolicy:
+    rules:
+      - action: Ignore
+        onPodConditions:
+          - type: DisruptionTarget
+      - action: FailJob
+        onExitCodes:
+          containerName: worker
+          operator: In
+          values: [1]
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: ferry/booking:v1
+          args: ["worker"]
+          env:
+            - name: FAIL
+              value: "true"

@@ -1,0 +1,39 @@
+# Three Pods that end differently. The app runs as "booking worker": it does one batch and exits.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-ok
+spec:
+  restartPolicy: Never
+  containers:
+    - name: worker
+      image: ferry/booking:v1
+      args: ["worker"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-fails
+spec:
+  restartPolicy: Never
+  containers:
+    - name: worker
+      image: ferry/booking:v1
+      args: ["worker"]
+      env:
+        - name: FAIL
+          value: "true"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: batch-retries
+spec:
+  restartPolicy: Always
+  containers:
+    - name: worker
+      image: ferry/booking:v1
+      args: ["worker"]
+      env:
+        - name: FAIL
+          value: "true"

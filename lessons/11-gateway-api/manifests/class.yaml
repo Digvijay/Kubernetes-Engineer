@@ -1,0 +1,25 @@
+# Written by the infrastructure provider: which controller, and how it runs its proxies.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: lesson-11
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: lesson-11
+    namespace: envoy-gateway-system
+---
+# Envoy Gateway's own settings object. kind has no cloud load balancer, so use node ports.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: lesson-11
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: NodePort

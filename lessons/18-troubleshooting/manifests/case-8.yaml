@@ -1,0 +1,39 @@
+# "The map service is ready, the Service knows its Pod. And yet: connection refused."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maps
+spec:
+  selector:
+    matchLabels:
+      app: maps
+  template:
+    metadata:
+      labels:
+        app: maps
+    spec:
+      containers:
+        - name: maps
+          image: ferry/booking:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: maps
+spec:
+  selector:
+    app: maps
+  ports:
+    - port: 80
+      targetPort: 80

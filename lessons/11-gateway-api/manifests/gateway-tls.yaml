@@ -1,0 +1,33 @@
+# The Gateway again, now with a second door for HTTPS. The proxy ends the encryption here.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: front-door
+  namespace: lesson-11-edge
+spec:
+  gatewayClassName: lesson-11
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.ferry.example"
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              front-door: "allowed"
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.ferry.example"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: ferry-tls
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              front-door: "allowed"

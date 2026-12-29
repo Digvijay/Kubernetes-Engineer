@@ -1,0 +1,17 @@
+# Always fails. Kubernetes tries again, waiting longer each time, until backoffLimit is used up.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: failing
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: ferry/booking:v1
+          args: ["worker"]
+          env:
+            - name: FAIL
+              value: "true"

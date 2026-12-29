@@ -1,0 +1,16 @@
+# A small job that needs one device for a few seconds.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sh, -c, "sleep 3; echo report written"]
+          resources:
+            limits:
+              example.com/gpu: 1

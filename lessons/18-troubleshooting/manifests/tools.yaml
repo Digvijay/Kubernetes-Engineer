@@ -1,0 +1,15 @@
+# A Pod with a shell, wget and nslookup, to ask questions from inside the cluster.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tools
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+    - name: tools
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: [sleep, infinity]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 8Mi

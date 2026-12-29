@@ -1,0 +1,25 @@
+{
+  "id": "two-doors",
+  "theme": "nocturne",
+  "width": 1400,
+  "kicker": "One request between two Pods",
+  "title": "A call needs a name and two open doors",
+  "subtitle": "With deny-all in place, each step needs its own permission. Miss one and the caller sees an error that does not mention policies.",
+  "alt": "What one request from website to booking needs once everything is denied. 1: website wants to call http://booking. 2: it asks the cluster DNS for the address, which the policy allow-dns permits. 3: the exit door of website must allow booking on port 8080, which the policy website-to-booking does. 4: the entrance door of booking must allow website, which the policy booking-from-website does. 5: booking answers. If either door is closed, step 5 is instead: the request times out.",
+  "nodes": [
+    { "id": "website", "layout": "stack", "icon": "app", "label": "website", "sub": "Wants http://booking", "w": 200, "step": 1, "at": [130, 297] },
+    { "id": "dns", "layout": "stack", "icon": "search", "label": "Cluster DNS", "sub": "Which address is booking?", "pill": "allow-dns", "w": 230, "step": 2, "tone": "violet", "at": [130, 77] },
+    { "id": "exit", "layout": "stack", "icon": "lock", "label": "Exit door", "sub": "Egress of website", "pill": "website-to-booking", "w": 220, "step": 3, "tone": "amber", "at": [500, 297] },
+    { "id": "entrance", "layout": "stack", "icon": "lock", "label": "Entrance door", "sub": "Ingress of booking", "pill": "booking-from-website", "w": 230, "step": 4, "tone": "amber", "at": [850, 297] },
+    { "id": "booking", "layout": "stack", "icon": "server", "label": "booking answers", "sub": "Pod port 8080", "w": 220, "step": 5, "tone": "green", "at": [1220, 297] },
+    { "id": "timeout", "layout": "stack", "icon": "clock", "label": "Timed out", "sub": "Silence, no error from a policy", "w": 240, "step": 5, "tone": "rose", "at": [675, 537] }
+  ],
+  "edges": [
+    { "from": "website", "to": "dns", "arrow": "both" },
+    { "from": "website", "to": "exit" },
+    { "from": "exit", "to": "entrance", "label": "open" },
+    { "from": "entrance", "to": "booking", "label": "open", "tone": "green" },
+    { "from": "exit", "to": "timeout", "style": "dashed", "tone": "rose", "label": "closed", "fromSide": "bottom", "toSide": "left" },
+    { "from": "entrance", "to": "timeout", "style": "dashed", "tone": "rose", "label": "closed", "fromSide": "bottom", "toSide": "right" }
+  ]
+}

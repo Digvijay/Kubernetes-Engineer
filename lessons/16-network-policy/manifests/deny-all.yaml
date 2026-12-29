@@ -1,0 +1,8 @@
+# Close every door in the namespace, in both directions. The other files open some again.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-all
+spec:
+  podSelector: {}                  # every Pod in this namespace
+  policyTypes: [Ingress, Egress]   # no rules follow, so nothing is allowed

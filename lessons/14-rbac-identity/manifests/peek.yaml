@@ -1,0 +1,17 @@
+# ci may not read Secrets. It may create this Pod, and the Pod may use any Secret next to it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: peek
+spec:
+  restartPolicy: Never
+  containers:
+    - name: app
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sh", "-c", "echo $KEY"]
+      env:
+        - name: KEY
+          valueFrom:
+            secretKeyRef:
+              name: payment-key
+              key: key

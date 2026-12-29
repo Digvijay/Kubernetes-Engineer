@@ -1,0 +1,42 @@
+# Two small models that each ask for a quarter of a device.
+# Needs the example driver installed with kubeletPlugin.gpuPartitions=4.
+apiVersion: resource.k8s.io/v1
+kind: ResourceClaimTemplate
+metadata:
+  name: quarter-gpu
+spec:
+  spec:
+    devices:
+      requests:
+        - name: gpu
+          exactly:
+            deviceClassName: gpu.example.com
+            selectors:
+              - cel:
+                  expression: device.capacity["gpu.example.com"].memory.compareTo(quantity("20Gi")) == 0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: small
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: small
+  template:
+    metadata:
+      labels:
+        app: small
+    spec:
+      terminationGracePeriodSeconds: 1
+      resourceClaims:
+        - name: gpu
+          resourceClaimTemplateName: quarter-gpu
+      containers:
+        - name: model
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sh, -c, "env | grep ^GPU_DEVICE | sort; sleep 86400"]
+          resources:
+            claims:
+              - name: gpu

@@ -1,0 +1,18 @@
+# A liveness probe that asks "are you ready?" of an app that needs 30 seconds to start.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: impatient
+spec:
+  containers:
+    - name: booking
+      image: ferry/booking:v1
+      env:
+        - name: STARTUP_SECONDS
+          value: "30"
+      livenessProbe:
+        httpGet:
+          path: /readyz
+          port: 8080
+        periodSeconds: 5
+        failureThreshold: 3

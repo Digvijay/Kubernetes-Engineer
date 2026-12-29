@@ -1,0 +1,30 @@
+# "must" runs only on a node with the label. "rather" prefers such a node, and runs elsewhere if there is none.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: must
+spec:
+  nodeSelector:
+    disk: ssd
+  containers:
+    - name: app
+      image: ferry/booking:v1
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: rather
+spec:
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: disk
+                operator: In
+                values:
+                  - ssd
+  containers:
+    - name: app
+      image: ferry/booking:v1

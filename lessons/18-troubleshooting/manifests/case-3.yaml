@@ -1,0 +1,22 @@
+# "Same file as yesterday, I only moved to the newer image. Now it does not start."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: harbour
+spec:
+  selector:
+    matchLabels:
+      app: harbour
+  template:
+    metadata:
+      labels:
+        app: harbour
+    spec:
+      containers:
+        - name: harbour
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-l
+          command: [sleep, infinity]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi

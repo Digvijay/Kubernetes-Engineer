@@ -1,0 +1,31 @@
+{
+  "id": "two-printers",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Helm and Kustomize",
+  "title": "Two ways to describe an app once and run it many times",
+  "subtitle": "Kustomize changes finished YAML. Helm fills in blanks and remembers each release. Step 3 is plain YAML in both, so read it.",
+  "alt": "Two lanes with the same four steps. Kustomize lane: 1, the base is complete YAML that works on its own. 2, the overlay holds only the differences of one environment. 3, kubectl kustomize renders plain YAML. 4, kubectl apply sends it to the cluster. Helm lane: 1, the chart holds templates and default settings. 2, a values file holds the settings of one environment. 3, helm template renders plain YAML. 4, helm upgrade sends it to the cluster and records a release that it can roll back to.",
+  "nodes": [
+    { "id": "k1", "layout": "stack", "icon": "document", "label": "Base", "sub": "Complete YAML", "w": 210, "step": 1, "tone": "teal", "at": [150, 127] },
+    { "id": "k2", "layout": "stack", "icon": "layers", "label": "Overlay", "sub": "Only the differences", "w": 210, "step": 2, "tone": "teal", "at": [470, 127] },
+    { "id": "k3", "layout": "stack", "icon": "eye", "label": "Plain YAML", "sub": "Read it first", "pill": "kubectl kustomize", "w": 220, "step": 3, "at": [790, 127] },
+    { "id": "k4", "layout": "stack", "icon": "cloud", "label": "Cluster", "sub": "No history of its own", "pill": "kubectl apply -k", "w": 230, "step": 4, "at": [1115, 127] },
+    { "id": "h1", "layout": "stack", "icon": "package", "label": "Chart", "sub": "Templates and defaults", "w": 210, "step": 1, "tone": "violet", "at": [150, 397] },
+    { "id": "h2", "layout": "stack", "icon": "list", "label": "Values", "sub": "Fill in the blanks", "w": 210, "step": 2, "tone": "violet", "at": [470, 397] },
+    { "id": "h3", "layout": "stack", "icon": "eye", "label": "Plain YAML", "sub": "Read it first", "pill": "helm template", "w": 220, "step": 3, "at": [790, 397] },
+    { "id": "h4", "layout": "stack", "icon": "cloud", "label": "Cluster and release", "sub": "Can go back to any revision kept", "pill": "helm upgrade", "w": 230, "step": 4, "at": [1115, 397] }
+  ],
+  "groups": [
+    { "id": "gk", "label": "Kustomize: change finished YAML", "tone": "teal", "contains": ["k1", "k2", "k3", "k4"] },
+    { "id": "gh", "label": "Helm: fill in templates", "tone": "violet", "contains": ["h1", "h2", "h3", "h4"] }
+  ],
+  "edges": [
+    { "from": "k1", "to": "k2" },
+    { "from": "k2", "to": "k3" },
+    { "from": "k3", "to": "k4" },
+    { "from": "h1", "to": "h2" },
+    { "from": "h2", "to": "h3" },
+    { "from": "h3", "to": "h4" }
+  ]
+}

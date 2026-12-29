@@ -1,0 +1,41 @@
+# One directory, four sources: settings, a password, facts about the Pod and a short-lived identity token.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: projected
+  labels:
+    app: projected
+spec:
+  terminationGracePeriodSeconds: 0
+  automountServiceAccountToken: false
+  containers:
+    - name: reader
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sleep", "86400"]
+      volumeMounts:
+        - name: everything
+          mountPath: /etc/booking
+          readOnly: true
+  volumes:
+    - name: everything
+      projected:
+        sources:
+          - configMap:
+              name: booking-config
+              items:
+                - key: routes.txt
+                  path: routes.txt
+          - secret:
+              name: payment
+              items:
+                - key: token
+                  path: payment/token
+          - downwardAPI:
+              items:
+                - path: pod-name
+                  fieldRef:
+                    fieldPath: metadata.name
+          - serviceAccountToken:
+              path: identity/token
+              audience: payments.ferry.example
+              expirationSeconds: 600

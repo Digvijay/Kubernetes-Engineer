@@ -1,0 +1,31 @@
+# "The monthly report worked all year. December has more bookings, and it never finishes."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report
+spec:
+  selector:
+    matchLabels:
+      app: report
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      containers:
+        - name: report
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command:
+            - sh
+            - -c
+            - |
+              echo "loading 40 MB of bookings"
+              head -c 40000000 /dev/zero | tail -c 40000000 | wc -c
+              echo "report finished"
+              sleep infinity
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+            limits:
+              memory: 16Mi

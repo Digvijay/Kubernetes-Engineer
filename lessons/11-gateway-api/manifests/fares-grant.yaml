@@ -1,0 +1,15 @@
+# Written by the fares team, in their own namespace: HTTPRoutes from lesson-11 may use this Service.
+apiVersion: gateway.networking.k8s.io/v1
+kind: ReferenceGrant
+metadata:
+  name: booking-may-use-fares
+  namespace: lesson-11-fares
+spec:
+  from:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      namespace: lesson-11
+  to:
+    - group: ""
+      kind: Service
+      name: fares

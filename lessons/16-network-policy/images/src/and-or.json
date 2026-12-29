@@ -1,0 +1,23 @@
+{
+  "id": "and-or",
+  "theme": "nocturne",
+  "width": 1320,
+  "kicker": "Selectors",
+  "title": "One dash decides who gets in",
+  "subtitle": "Both policies name the operations team and monitoring Pods. As two list entries, either is enough. As one entry, both must match.",
+  "alt": "Two versions of a rule and whom they admit. Two entries, meaning OR: monitoring in operations gets in, the intern laptop in operations gets in, monitoring in the namespace of the policy gets in, and any other Pod stays out. One entry with both selectors, meaning AND: only monitoring in operations gets in; the intern laptop, monitoring in the namespace of the policy and any other Pod stay out.",
+  "nodes": [
+    { "id": "o1", "layout": "stack", "icon": "check", "label": "monitoring", "sub": "In operations", "pill": "Gets in", "w": 230, "tone": "green", "at": [170, 130] },
+    { "id": "o2", "layout": "stack", "icon": "check", "label": "intern-laptop", "sub": "In operations", "pill": "Gets in", "w": 230, "tone": "green", "at": [470, 130] },
+    { "id": "o3", "layout": "stack", "icon": "check", "label": "monitoring", "sub": "In the policy's own namespace", "pill": "Gets in", "w": 230, "tone": "green", "at": [770, 130] },
+    { "id": "o4", "layout": "stack", "icon": "block", "label": "Any other Pod", "sub": "Anywhere else", "pill": "Stays out", "w": 230, "tone": "rose", "at": [1070, 130] },
+    { "id": "a1", "layout": "stack", "icon": "check", "label": "monitoring", "sub": "In operations", "pill": "Gets in", "w": 230, "tone": "green", "at": [170, 410] },
+    { "id": "a2", "layout": "stack", "icon": "block", "label": "intern-laptop", "sub": "In operations", "pill": "Stays out", "w": 230, "tone": "rose", "at": [470, 410] },
+    { "id": "a3", "layout": "stack", "icon": "block", "label": "monitoring", "sub": "In the policy's own namespace", "pill": "Stays out", "w": 230, "tone": "rose", "at": [770, 410] },
+    { "id": "a4", "layout": "stack", "icon": "block", "label": "Any other Pod", "sub": "Anywhere else", "pill": "Stays out", "w": 230, "tone": "rose", "at": [1070, 410] }
+  ],
+  "groups": [
+    { "id": "or", "label": "Two entries: OR", "contains": ["o1", "o2", "o3", "o4"] },
+    { "id": "and", "label": "One entry, two selectors: AND", "contains": ["a1", "a2", "a3", "a4"] }
+  ]
+}

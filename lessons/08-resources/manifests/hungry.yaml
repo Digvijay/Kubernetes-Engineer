@@ -1,0 +1,17 @@
+# Asks for more and more memory until something stops it. The limit is 64 MiB.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hungry
+spec:
+  restartPolicy: Never
+  containers:
+    - name: hungry
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["tail", "/dev/zero"]        # reads for ever, looking for a line end, and keeps it all
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          memory: 64Mi

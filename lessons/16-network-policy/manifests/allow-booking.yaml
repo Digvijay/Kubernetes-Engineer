@@ -1,0 +1,34 @@
+# website may call booking. It takes two policies: one lets the caller out, one lets it in.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: website-to-booking
+spec:
+  podSelector:
+    matchLabels:
+      app: website
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: booking
+      ports:
+        - {protocol: TCP, port: 8080}   # the port of the Pod, not of the Service
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: booking-from-website
+spec:
+  podSelector:
+    matchLabels:
+      app: booking
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: website
+      ports:
+        - {protocol: TCP, port: 8080}

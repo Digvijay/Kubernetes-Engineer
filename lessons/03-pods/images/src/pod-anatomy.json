@@ -1,0 +1,25 @@
+{
+  "id": "pod-anatomy",
+  "theme": "nocturne",
+  "width": 1300,
+  "kicker": "Inside one Pod",
+  "title": "Containers in a Pod start in order, then share an address and files",
+  "subtitle": "The init container must finish first. The sidecar stays for the life of the Pod. The app starts last.",
+  "alt": "A Pod named booking with one IP address, 10.244.2.21. Step 1: the init container prepare writes the first line of bookings.jsonl into the shared volume and exits. Step 2: the sidecar journal starts and keeps following that file. Step 3: the app container booking starts, reads the file and appends new bookings to it. The sidecar and the app can also reach each other on localhost. The shared volume is an emptyDir called data, and it is deleted with the Pod.",
+  "nodes": [
+    { "id": "prep", "layout": "stack", "icon": "document", "label": "prepare", "sub": "Writes the first line", "pill": "Runs once, then exits", "w": 240, "step": 1, "at": [170, 130] },
+    { "id": "side", "layout": "stack", "icon": "eye", "label": "journal", "sub": "Follows the file", "pill": "Sidecar, keeps running", "w": 240, "step": 2, "tone": "violet", "at": [590, 130] },
+    { "id": "app", "layout": "stack", "icon": "app", "label": "booking", "sub": "Serves on port 8080", "pill": "The app", "w": 240, "step": 3, "tone": "teal", "at": [1050, 130] },
+    { "id": "vol", "icon": "database", "label": "Volume: data (emptyDir)", "sub": "/data/bookings.jsonl, deleted with the Pod", "w": 420, "tone": "amber", "at": [590, 370] }
+  ],
+  "groups": [
+    { "id": "pod", "label": "Pod booking", "icon": "package", "tag": "One IP address: 10.244.2.21", "contains": ["prep", "side", "app", "vol"] }
+  ],
+  "edges": [
+    { "from": "prep", "to": "side", "label": "finished" },
+    { "from": "side", "to": "app", "label": "started" },
+    { "from": "prep", "to": "vol", "label": "writes", "tone": "amber", "fromSide": "bottom", "toSide": "left" },
+    { "from": "vol", "to": "side", "label": "reads", "tone": "amber", "fromSide": "top", "toSide": "bottom" },
+    { "from": "app", "to": "vol", "label": "reads and appends", "tone": "amber", "arrow": "both", "fromSide": "bottom", "toSide": "right" }
+  ]
+}

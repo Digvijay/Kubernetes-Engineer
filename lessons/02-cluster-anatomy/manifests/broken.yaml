@@ -1,0 +1,19 @@
+# Exercise: the Deployment is accepted, but no Pod ever starts. Which part of the cluster is not doing its job?
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timetable
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: timetable
+  template:
+    metadata:
+      labels:
+        app: timetable
+    spec:
+      schedulerName: ferry-scheduler
+      containers:
+        - name: booking
+          image: ferry/booking:v1

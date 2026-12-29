@@ -1,0 +1,29 @@
+{
+  "id": "who-does-what",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "A managed cluster",
+  "title": "Azure runs the control plane, you still run the applications",
+  "subtitle": "The middle column is where most surprises happen: the tool is provided, and the decision is yours.",
+  "alt": "Three columns of responsibility in AKS. Azure does: the API server, scheduler and controllers, etcd with a backup every 30 minutes, the physical machines, and node repair. Shared, provided by Azure and decided by you: version upgrades, node images, scaling of nodes, and Entra ID sign-in. You do: your applications and images, RBAC and pod security, network policies, and backup of your data and cost.",
+  "nodes": [
+    { "id": "a1", "icon": "server", "label": "Control plane", "sub": "API server, scheduler", "w": 330, "at": [215, 80] },
+    { "id": "a2", "icon": "database", "label": "etcd", "sub": "Backed up every 30 minutes", "w": 330, "at": [215, 165] },
+    { "id": "a3", "icon": "cloud", "label": "Physical machines", "sub": "Buildings, power, network", "w": 330, "at": [215, 250] },
+    { "id": "a4", "icon": "retry", "label": "Node repair", "sub": "Unhealthy nodes are repaired", "w": 330, "at": [215, 335] },
+    { "id": "s1", "icon": "calendar", "label": "Version upgrades", "sub": "You choose channel and time", "w": 330, "at": [645, 80] },
+    { "id": "s2", "icon": "package", "label": "Node images", "sub": "You let them in", "w": 330, "at": [645, 165] },
+    { "id": "s3", "icon": "gauge", "label": "Scaling of nodes", "sub": "You set limits and requests", "w": 330, "at": [645, 250] },
+    { "id": "s4", "icon": "id-card", "label": "Entra ID sign-in", "sub": "You assign the roles", "w": 330, "at": [645, 335] },
+    { "id": "y1", "icon": "app", "label": "Applications", "sub": "Images, probes, replicas", "w": 330, "at": [1075, 80] },
+    { "id": "y2", "icon": "shield", "label": "RBAC and pod security", "sub": "Lessons 14 and 15", "w": 330, "at": [1075, 165] },
+    { "id": "y3", "icon": "route", "label": "Network policies", "sub": "Lesson 16", "w": 330, "at": [1075, 250] },
+    { "id": "y4", "icon": "coin", "label": "Data backup and cost", "sub": "Nobody does these for you", "w": 330, "at": [1075, 335] }
+  ],
+  "groups": [
+    { "id": "azure", "label": "Azure does", "tone": "green", "contains": ["a1", "a2", "a3", "a4"] },
+    { "id": "shared", "label": "Azure provides, you decide", "tone": "amber", "contains": ["s1", "s2", "s3", "s4"] },
+    { "id": "you", "label": "You do", "tone": "blue", "contains": ["y1", "y2", "y3", "y4"] }
+  ],
+  "edges": []
+}

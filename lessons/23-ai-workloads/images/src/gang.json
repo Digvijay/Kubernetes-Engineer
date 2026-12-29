@@ -1,0 +1,31 @@
+{
+  "id": "gang",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Gang scheduling",
+  "title": "Three of four workers is worse than none",
+  "subtitle": "One training run needs four devices, the node has three, and a small job needs one. The same files, scheduled in two ways.",
+  "alt": "Two lanes comparing schedulers with three devices, a training run of four workers and a small job. One by one: three workers start and take all three devices, the fourth waits, so the training makes no progress and the small job cannot start either. As a gang: the four workers do not fit together, so none starts, the three devices stay free, and the small job runs. When a fourth device appears, the whole gang starts.",
+  "nodes": [
+    { "id": "a1", "icon": "list", "label": "Training run", "sub": "4 workers", "w": 200, "at": [130, 80] },
+    { "id": "a2", "icon": "gauge", "label": "3 devices busy", "sub": "3 workers wait for the 4th", "w": 270, "tone": "rose", "at": [530, 80] },
+    { "id": "a3", "icon": "document", "label": "Small job", "sub": "Needs 1 device", "w": 210, "at": [880, 80] },
+    { "id": "a4", "kind": "chip", "icon": "block", "tone": "rose", "label": "Nothing finishes", "at": [1180, 80] },
+    { "id": "b1", "icon": "list", "label": "Training run", "sub": "4 workers", "w": 200, "at": [130, 265] },
+    { "id": "b2", "icon": "gauge", "label": "3 devices free", "sub": "The whole gang waits", "w": 270, "tone": "green", "at": [530, 265] },
+    { "id": "b3", "icon": "document", "label": "Small job", "sub": "Needs 1 device", "w": 210, "at": [880, 265] },
+    { "id": "b4", "kind": "chip", "icon": "check", "tone": "green", "label": "Small job done", "at": [1180, 265] }
+  ],
+  "groups": [
+    { "id": "one", "label": "Pod by Pod (the default)", "tone": "rose", "contains": ["a1", "a2", "a3", "a4"] },
+    { "id": "gang-lane", "label": "As a gang (beta, off by default)", "tone": "green", "contains": ["b1", "b2", "b3", "b4"] }
+  ],
+  "edges": [
+    { "from": "a1", "to": "a2", "label": "3 fit", "tone": "rose" },
+    { "from": "a3", "to": "a2", "label": "no room", "tone": "rose", "style": "dashed" },
+    { "from": "a3", "to": "a4", "style": "dashed", "tone": "rose" },
+    { "from": "b1", "to": "b2", "label": "4 do not fit", "style": "dashed" },
+    { "from": "b3", "to": "b2", "label": "takes 1", "tone": "green" },
+    { "from": "b3", "to": "b4", "tone": "green" }
+  ]
+}

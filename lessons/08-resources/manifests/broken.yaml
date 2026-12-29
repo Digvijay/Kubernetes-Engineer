@@ -1,0 +1,15 @@
+# Exercise: the Pod does not start, although the node has plenty of memory. Find out why.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tiny
+spec:
+  containers:
+    - name: booking
+      image: ferry/booking:v1
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64m
+        limits:
+          memory: 128m

@@ -1,0 +1,19 @@
+# Production always looks like Git: drift is corrected.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: booking-production
+  namespace: argocd
+spec:
+  project: ferry
+  source:
+    repoURL: git://git.ferry-git.svc:9418/ferry.git
+    targetRevision: main
+    path: booking/overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lesson-20-production
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

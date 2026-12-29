@@ -1,0 +1,12 @@
+# Exercise: this overlay should run v2 with the greeting "Winter timetable". It applies without a complaint.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: booking
+    newTag: v2
+configMapGenerator:
+  - name: booking-setting
+    literals:
+      - GREETING=Winter timetable

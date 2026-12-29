@@ -1,0 +1,80 @@
+# "Security locked down the kiosk. It may only talk to the booking service, and now it cannot do that either."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: booking
+spec:
+  selector:
+    matchLabels:
+      app: booking
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers:
+        - name: booking
+          image: ferry/booking:v1
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: booking
+spec:
+  selector:
+    app: booking
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kiosk
+spec:
+  selector:
+    matchLabels:
+      app: kiosk
+  template:
+    metadata:
+      labels:
+        app: kiosk
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: kiosk
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: [sleep, infinity]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 8Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: kiosk
+spec:
+  podSelector:
+    matchLabels:
+      app: kiosk
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: booking
+      ports:
+        - protocol: TCP
+          port: 8080

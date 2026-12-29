@@ -1,0 +1,19 @@
+# People may experiment in the test system: drift is shown, but not corrected.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: booking-test
+  namespace: argocd
+spec:
+  project: ferry
+  source:
+    repoURL: git://git.ferry-git.svc:9418/ferry.git
+    targetRevision: main
+    path: booking/overlays/test
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: lesson-20-test
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: false

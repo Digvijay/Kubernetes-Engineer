@@ -1,0 +1,25 @@
+version: 2
+
+# One combined pull request a week, so there is one thing to test and merge.
+multi-ecosystem-groups:
+  weekly-updates:
+    schedule:
+      interval: weekly
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
+  - package-ecosystem: devcontainers
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
+  - package-ecosystem: docker
+    directory: /app
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates
+  - package-ecosystem: docker
+    directory: /lessons/22-crds-operators-policy/controller
+    patterns: ["*"]
+    multi-ecosystem-group: weekly-updates

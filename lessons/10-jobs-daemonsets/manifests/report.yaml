@@ -1,0 +1,27 @@
+# A report every minute that takes 90 seconds. Forbid means: never start a second one while the first runs.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: report
+spec:
+  schedule: "* * * * *"
+  timeZone: Europe/Oslo
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 30
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 300
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: worker
+              image: ferry/booking:v1
+              args: ["worker"]
+              env:
+                - name: WORK_SECONDS
+                  value: "90"

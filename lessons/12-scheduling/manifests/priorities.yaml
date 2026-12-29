@@ -1,0 +1,14 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: ferry-customers
+value: 100000
+description: Anything a passenger is waiting for.
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: ferry-background
+value: 1000
+preemptionPolicy: Never
+description: Reports and clean-up. May be stopped at any time, never pushes others out.

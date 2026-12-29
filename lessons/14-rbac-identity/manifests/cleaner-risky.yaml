@@ -1,0 +1,19 @@
+# A clean-up tool with far too much power, living next to everybody else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cleaner
+  namespace: lesson-14
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: lesson-14-cleaner
+subjects:
+  - kind: ServiceAccount
+    name: cleaner
+    namespace: lesson-14
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin

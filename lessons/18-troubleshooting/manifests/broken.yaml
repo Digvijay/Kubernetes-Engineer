@@ -1,0 +1,61 @@
+# The final case. "The lounge service has never worked." Three faults, one behind the other.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lounge
+data:
+  GREETING: Welcome to the lounge
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lounge
+spec:
+  selector:
+    matchLabels:
+      app: lounge
+  template:
+    metadata:
+      labels:
+        app: lounge
+    spec:
+      containers:
+        - name: lounge
+          image: ferry/booking:v1
+          env:
+            - name: GREETING
+              valueFrom:
+                configMapKeyRef:
+                  name: lounge
+                  key: greeting
+            - name: STARTUP_SECONDS
+              value: "15"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 3
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 20m
+              memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lounge
+spec:
+  selector:
+    app: lounge
+  ports:
+    - port: 80
+      targetPort: web

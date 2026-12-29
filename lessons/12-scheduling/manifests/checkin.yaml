@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: checkin
+  labels:
+    app: checkin
+spec:
+  priorityClassName: ferry-customers
+  containers:
+    - name: checkin
+      image: ferry/booking:v1
+      resources:
+        requests:
+          ferry.example/berth: "1"
+        limits:
+          ferry.example/berth: "1"

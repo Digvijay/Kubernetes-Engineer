@@ -1,0 +1,115 @@
+# The controller, with its own namespace, identity and permissions.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ferry-operator
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: route-controller
+  namespace: ferry-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: ferry-route-controller
+rules:
+  - apiGroups: [ferry.example]
+    resources: [ferryroutes]
+    verbs: [get, list, watch, patch]
+  - apiGroups: [ferry.example]
+    resources: [ferryroutes/status]
+    verbs: [get, patch]
+  - apiGroups: [ferry.example]
+    resources: [ferryroutes/finalizers]    # needed to set blockOwnerDeletion on the children
+    verbs: [update]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [get, list, watch, create, patch]
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [get, create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: ferry-route-controller
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: ferry-route-controller
+subjects:
+  - kind: ServiceAccount
+    name: route-controller
+    namespace: ferry-operator
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: timetable
+  namespace: ferry-operator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: timetable
+  namespace: ferry-operator
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [timetable]
+    verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: timetable
+  namespace: ferry-operator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: timetable
+subjects:
+  - kind: ServiceAccount
+    name: route-controller
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: route-controller
+  namespace: ferry-operator
+spec:
+  replicas: 1                              # no leader election, so never more than one
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: route-controller
+  template:
+    metadata:
+      labels:
+        app: route-controller
+    spec:
+      serviceAccountName: route-controller
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: controller
+          image: ferry/route-controller:v1
+          env:
+            - name: HOME
+              value: /tmp
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tmp
+          emptyDir: {}

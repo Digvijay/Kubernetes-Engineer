@@ -1,0 +1,21 @@
+# "The ticket service has been starting for ten minutes."
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tickets
+spec:
+  selector:
+    matchLabels:
+      app: tickets
+  template:
+    metadata:
+      labels:
+        app: tickets
+    spec:
+      containers:
+        - name: tickets
+          image: ferry/booking:v1
+          resources:
+            requests:
+              cpu: "200"
+              memory: 16Mi

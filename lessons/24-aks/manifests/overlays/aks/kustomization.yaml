@@ -1,0 +1,40 @@
+# What differs on AKS: where images come from, who the app is to Azure, and how traffic gets in.
+# Replace the two EXAMPLE values with the outputs of infra/main.bicep.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ferry
+resources:
+  - ../../base
+images:
+  - name: ferry/booking
+    newName: EXAMPLE.azurecr.io/ferry/booking
+patches:
+  - target: {kind: ServiceAccount, name: booking}
+    patch: |
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: booking
+        annotations:
+          azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000000   # EXAMPLE
+  - target: {kind: Deployment, name: booking}
+    patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: booking
+      spec:
+        template:
+          metadata:
+            labels:
+              azure.workload.identity/use: "true"
+  - target: {kind: Service, name: booking}
+    patch: |
+      apiVersion: v1
+      kind: Service
+      metadata:
+        name: booking
+        annotations:
+          service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+      spec:
+        type: LoadBalancer

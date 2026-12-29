@@ -1,0 +1,16 @@
+# Fails at once, every time. It writes its start times to a volume, which survives container restarts.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crash-loop
+spec:
+  volumes:
+    - name: log
+      emptyDir: {}
+  containers:
+    - name: app
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sh", "-c", "date +%s >> /log/starts; cat /log/starts; exit 1"]
+      volumeMounts:
+        - name: log
+          mountPath: /log

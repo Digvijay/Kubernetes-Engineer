@@ -1,0 +1,9 @@
+apiVersion: ferry.example/v1
+kind: FerryRoute
+metadata:
+  name: harbour-island
+spec:
+  from: Harbour
+  to: Island
+  boats: 2
+  sailingsPerDay: 18

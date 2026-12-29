@@ -1,0 +1,24 @@
+# Reserves a lot and uses nothing. Each copy asks for 7 CPUs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greedy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greedy
+  template:
+    metadata:
+      labels:
+        app: greedy
+    spec:
+      terminationGracePeriodSeconds: 0
+      containers:
+        - name: app
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: ["sleep", "86400"]
+          resources:
+            requests:
+              cpu: "7"
+              memory: 16Mi

@@ -1,0 +1,30 @@
+# The same route, with 10 percent of ordinary visitors sent to v2.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: booking
+spec:
+  parentRefs:
+    - name: front-door
+      namespace: lesson-11-edge
+  hostnames:
+    - booking.ferry.example
+  rules:
+    - matches:
+        - headers:
+            - name: x-preview
+              value: "yes"
+      backendRefs:
+        - name: booking-v2
+          port: 80
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: booking-v1
+          port: 80
+          weight: 90
+        - name: booking-v2
+          port: 80
+          weight: 10

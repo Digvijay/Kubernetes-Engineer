@@ -1,0 +1,18 @@
+# One dash fewer: both conditions belong to the same entry, so both must hold.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: booking-from-monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app: booking
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              team: operations
+          podSelector:
+            matchLabels:
+              app: monitoring

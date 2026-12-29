@@ -1,0 +1,18 @@
+# Exercise: this file has two mistakes. kubectl tells you about them one at a time.
+apiVersion: apps/v1
+kind: Deploymnet
+metadata:
+  name: booking
+spec:
+  replica: 3
+  selector:
+    matchLabels:
+      app: booking
+  template:
+    metadata:
+      labels:
+        app: booking
+    spec:
+      containers:
+        - name: booking
+          image: ferry/booking:v1

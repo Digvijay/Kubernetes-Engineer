@@ -1,0 +1,35 @@
+# Two versions of one resource without a converter: v1 renamed "slots" to "berths".
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: piers.ferry.example
+spec:
+  group: ferry.example
+  scope: Namespaced
+  names: {kind: Pier, plural: piers, singular: pier}
+  conversion:
+    strategy: None                 # only changes apiVersion, never a field
+  versions:
+    - name: v1beta1
+      served: true
+      storage: false
+      deprecated: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                slots: {type: integer}
+    - name: v1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              properties:
+                berths: {type: integer}

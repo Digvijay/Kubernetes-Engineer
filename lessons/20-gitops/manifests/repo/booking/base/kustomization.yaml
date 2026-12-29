@@ -1,0 +1,10 @@
+# What every environment has in common.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+configMapGenerator:
+  - name: booking-settings
+    literals:
+      - GREETING=Welcome aboard

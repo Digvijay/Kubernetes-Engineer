@@ -1,0 +1,7 @@
+# A file from before the rename. Apply it after two-versions.yaml, then read it back.
+apiVersion: ferry.example/v1beta1
+kind: Pier
+metadata:
+  name: north
+spec:
+  slots: 4

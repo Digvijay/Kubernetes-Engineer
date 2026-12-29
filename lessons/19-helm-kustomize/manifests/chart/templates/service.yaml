@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "booking.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "booking.selector" . | nindent 4 }}
+  ports:
+    - port: 80
+      targetPort: http

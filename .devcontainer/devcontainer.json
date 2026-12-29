@@ -1,0 +1,20 @@
+{
+  "name": "Kubernetes Engineer",
+  "image": "mcr.microsoft.com/devcontainers/base:trixie",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false },
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "version": "1.38.0",
+      "helm": "4.3.3",
+      "minikube": "none"
+    }
+  },
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+  "postCreateCommand": "bash cluster/install-tools.sh",
+  "postStartCommand": "bash cluster/up.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-kubernetes-tools.vscode-kubernetes-tools", "redhat.vscode-yaml"]
+    }
+  }
+}

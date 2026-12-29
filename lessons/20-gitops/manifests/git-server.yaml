@@ -1,0 +1,83 @@
+# A tiny Git server for the course. It has no passwords and forgets everything when its Pod is replaced.
+# It uses the Argo CD image because that already contains Git, so nothing else has to be downloaded.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ferry-git
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: git
+  namespace: ferry-git
+spec:
+  selector:
+    matchLabels:
+      app: git
+  template:
+    metadata:
+      labels:
+        app: git
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        fsGroup: 999
+      containers:
+        - name: git
+          image: quay.io/argoproj/argocd:v3.6.7
+          command: [sh, -c]
+          args:
+            - |
+              git init --bare --initial-branch=main /srv/ferry.git
+              exec git daemon --reuseaddr --base-path=/srv --export-all --enable=receive-pack /srv
+          ports:
+            - name: git
+              containerPort: 9418
+          readinessProbe:
+            tcpSocket:
+              port: git
+            periodSeconds: 2
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: repositories
+              mountPath: /srv
+      volumes:
+        - name: repositories
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: git
+  namespace: ferry-git
+spec:
+  selector:
+    app: git
+  ports:
+    - port: 9418
+      targetPort: git
+---
+# Only Argo CD may talk to it from inside the cluster. You push through kubectl port-forward.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: git
+  namespace: ferry-git
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: argocd

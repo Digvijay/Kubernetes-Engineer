@@ -1,0 +1,46 @@
+# Counts to one million, three times: without a CPU limit, with half a core and with a tenth of a core.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-limit
+spec:
+  restartPolicy: Never
+  containers:
+    - name: count
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sh", "-c", "time sh -c 'i=0; while [ $i -lt 1000000 ]; do i=$((i+1)); done'"]
+      resources:
+        requests:
+          cpu: 100m
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: half-core
+spec:
+  restartPolicy: Never
+  containers:
+    - name: count
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sh", "-c", "time sh -c 'i=0; while [ $i -lt 1000000 ]; do i=$((i+1)); done'"]
+      resources:
+        requests:
+          cpu: 100m
+        limits:
+          cpu: 500m
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tenth-core
+spec:
+  restartPolicy: Never
+  containers:
+    - name: count
+      image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+      command: ["sh", "-c", "time sh -c 'i=0; while [ $i -lt 1000000 ]; do i=$((i+1)); done'"]
+      resources:
+        requests:
+          cpu: 100m
+        limits:
+          cpu: 100m

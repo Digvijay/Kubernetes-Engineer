@@ -1,0 +1,20 @@
+# Three workers look for the same answer. The first one to finish ends the Job.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: first-answer
+spec:
+  completions: 3
+  parallelism: 3
+  completionMode: Indexed
+  successPolicy:
+    rules:
+      - succeededCount: 1
+  template:
+    spec:
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 1
+      containers:
+        - name: search
+          image: registry.k8s.io/e2e-test-images/busybox:1.37.0-1
+          command: ["sh", "-c", "sleep $((5 + JOB_COMPLETION_INDEX * 60)); echo worker $JOB_COMPLETION_INDEX found it"]

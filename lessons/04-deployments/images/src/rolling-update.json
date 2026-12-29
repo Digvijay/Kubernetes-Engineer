@@ -1,0 +1,25 @@
+{
+  "id": "rolling-update",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Rolling update",
+  "title": "An old Pod leaves only after a new one is ready",
+  "subtitle": "With maxSurge 1 and maxUnavailable 0, three Pods can always answer. If the new version never becomes ready, the old ones stay.",
+  "alt": "A rolling update in numbered steps. 1: you change the image in the Deployment. 2: the Deployment creates a new ReplicaSet. 3: the new ReplicaSet starts one Pod. 4: the readiness probe decides. If it passes, step 5: the new Pod gets traffic and one old Pod is stopped, then steps 3 to 5 repeat until all Pods are new. If it never passes, step 5 is instead: the rollout stops and the old Pods keep serving.",
+  "nodes": [
+    { "id": "change", "layout": "stack", "icon": "document", "label": "Change the image", "sub": "In the Deployment", "w": 210, "step": 1, "at": [120, 80] },
+    { "id": "rs", "layout": "stack", "icon": "layers", "label": "New ReplicaSet", "sub": "One per version", "w": 210, "step": 2, "tone": "violet", "at": [440, 80] },
+    { "id": "pod", "layout": "stack", "icon": "server", "label": "Start one new Pod", "sub": "Old Pods still serve", "w": 220, "step": 3, "tone": "blue", "at": [770, 80] },
+    { "id": "probe", "layout": "stack", "icon": "gauge", "label": "Ready?", "sub": "The readiness probe decides", "w": 230, "step": 4, "tone": "amber", "at": [770, 310] },
+    { "id": "swap", "layout": "stack", "icon": "route", "label": "Swap one Pod", "sub": "New gets traffic, old stops", "pill": "It works", "w": 230, "step": 5, "tone": "green", "at": [1150, 195] },
+    { "id": "stop", "layout": "stack", "icon": "shield", "label": "Rollout stops", "sub": "Old Pods keep serving", "pill": "It does not", "w": 220, "step": 5, "tone": "rose", "at": [390, 325] }
+  ],
+  "edges": [
+    { "from": "change", "to": "rs" },
+    { "from": "rs", "to": "pod" },
+    { "from": "pod", "to": "probe" },
+    { "from": "probe", "to": "swap", "label": "yes", "tone": "green", "fromSide": "right", "toSide": "bottom" },
+    { "from": "swap", "to": "pod", "label": "repeat until all are new", "tone": "green", "fromSide": "top", "toSide": "right" },
+    { "from": "probe", "to": "stop", "label": "never", "style": "dashed", "tone": "rose" }
+  ]
+}

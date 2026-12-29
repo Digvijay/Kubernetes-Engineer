@@ -1,0 +1,22 @@
+{
+  "id": "borrowed-account",
+  "theme": "nocturne",
+  "width": 1360,
+  "kicker": "Privilege escalation",
+  "title": "Who may create a Pod may become any account next to it",
+  "subtitle": "The pipeline account cannot read Secrets. It can create a Pod that runs as a neighbour who can.",
+  "alt": "How a pipeline account gains cluster-wide access. 1: an attacker holds the ci token, which may create Pods but not read Secrets. 2: the attacker creates a Pod that names the service account cleaner. If cleaner lives in the same namespace, step 3 is: the Pod receives the token of cleaner, and step 4: it lists every Secret in the cluster. If cleaner lives in another namespace, step 3 is instead: the request is refused because the account is not found.",
+  "nodes": [
+    { "id": "token", "layout": "stack", "icon": "key", "label": "The ci token", "sub": "May create Pods, not read Secrets", "w": 220, "step": 1, "at": [130, 100] },
+    { "id": "pod", "layout": "stack", "icon": "server", "label": "Create a Pod", "sub": "serviceAccountName: cleaner", "w": 230, "step": 2, "tone": "amber", "at": [470, 100] },
+    { "id": "borrow", "layout": "stack", "icon": "id-card", "label": "Pod gets its token", "sub": "It now acts as cleaner", "pill": "Same namespace", "w": 230, "step": 3, "tone": "rose", "at": [830, 100] },
+    { "id": "all", "layout": "stack", "icon": "alert", "label": "Every Secret", "sub": "In the whole cluster", "w": 210, "step": 4, "tone": "rose", "at": [1170, 100] },
+    { "id": "refused", "layout": "stack", "icon": "shield", "label": "Refused", "sub": "Service account not found", "pill": "Other namespace", "w": 230, "step": 3, "tone": "green", "at": [470, 350] }
+  ],
+  "edges": [
+    { "from": "token", "to": "pod" },
+    { "from": "pod", "to": "borrow", "tone": "rose" },
+    { "from": "borrow", "to": "all", "tone": "rose" },
+    { "from": "pod", "to": "refused", "style": "dashed", "tone": "green", "label": "after the fix" }
+  ]
+}

@@ -1,0 +1,8 @@
+kubeconfig*
+*.key
+*.crt
+*.pem
+.scratch*/
+.verify-work/
+capstone/mine/
+__pycache__/

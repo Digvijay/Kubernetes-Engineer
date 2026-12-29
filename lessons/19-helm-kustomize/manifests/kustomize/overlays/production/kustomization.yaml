@@ -1,0 +1,14 @@
+# Production: the proven version, three copies, a pause before stopping, and a disruption budget.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - budget.yaml
+replicas:
+  - name: booking
+    count: 3
+images:
+  - name: ferry/booking
+    newTag: v1
+patches:
+  - path: graceful-stop.yaml

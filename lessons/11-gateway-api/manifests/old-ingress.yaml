@@ -1,0 +1,46 @@
+# What the booking service looked like with the retired Ingress NGINX controller. Input for
+# ingress2gateway, never applied in this course.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: booking
+  namespace: lesson-11
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [booking.ferry.example]
+      secretName: ferry-tls
+  rules:
+    - host: booking.ferry.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: booking-v1
+                port:
+                  number: 80
+---
+# The canary needed a second Ingress whose meaning lives entirely in annotations.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: booking-canary
+  namespace: lesson-11
+  annotations:
+    nginx.ingress.kubernetes.io/canary: "true"
+    nginx.ingress.kubernetes.io/canary-weight: "10"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: booking.ferry.example
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: booking-v2
+                port:
+                  number: 80
