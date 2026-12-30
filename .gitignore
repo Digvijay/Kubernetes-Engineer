@@ -6,3 +6,4 @@ kubeconfig*
 .verify-work/
 capstone/mine/
 __pycache__/
+images/src/

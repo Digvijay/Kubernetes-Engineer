@@ -23,7 +23,7 @@ lessons/NN-short-name/
   README.md     the chapter: teaches the topic on its own
   manifests/    the YAML the chapter uses, plus the file for the exercise
   verify.sh     runs the lesson in its own namespace and checks the chapter's claims
-  images/       diagrams, with their specs in images/src/
+  images/       diagrams
 ```
 
 [Lesson 04](lessons/04-deployments/README.md) is the reference. Read it before writing.
@@ -63,10 +63,8 @@ Expect 2,500 to 4,500 words. Cut anything that does not help the reader.
 
 ## Diagrams
 
-Diagrams are JSON specs rendered with the `scenario-diagrams` agent skill (theme `nocturne`). In a
-numbered flow every step has a number, and alternative endings share one. Embed the PNG with
-descriptive alt text. Commit the spec, the SVG and the PNG. Without the skill, describe the picture you
-need in your pull request and a maintainer will draw it.
+Pictures are PNG files with descriptive alt text. If your change needs a new one, describe it in your pull
+request and a maintainer will draw it in the course's style.
 
 ## Check your change
 
