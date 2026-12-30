@@ -61,7 +61,7 @@ check "so the two alerts on up stay silent" bash -c "$(declare -f k prom firing 
 
 k scale deployment/booking --replicas=0 >/dev/null
 check "no Pods at all: absent() fires" until_true 60 firing BookingAllTargetsGone
-check "while up == 0 finds nothing" silent BookingTargetDown
+check "while up == 0 finds nothing, once the last Pod is gone" until_true 60 silent BookingTargetDown
 
 k scale deployment/booking --replicas=3 >/dev/null
 k rollout status deployment/booking --timeout=60s >/dev/null

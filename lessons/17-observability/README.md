@@ -414,7 +414,8 @@ The first alert that most people write, "tell me when `up` is 0", said nothing i
   doors.
 - **With no Pods there are no targets, so there is no `up` at all.** A comparison with zero needs
   something to compare. An empty result is not zero, and an alert on an empty result never fires.
-  `absent()` exists for this: it returns 1 when the query inside finds nothing.
+  `absent()` exists for this: it returns 1 when the query inside finds nothing. (While the last Pods shut
+  down, one scrape can fail, so `up == 0` may fire for a moment. Then it goes quiet, with the outage still on.)
 
 You can repeat the first outage. The loop tells every Pod to report "not ready":
 
